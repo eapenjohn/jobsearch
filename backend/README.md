@@ -1,0 +1,54 @@
+# jobsearch backend
+
+Kotlin and Spring Boot 4 backend, built with Maven as a multi-module project.
+
+## Modules
+
+```
+app ──► controller ──► service ──► repository
+                 │           └───► dto
+                 └───► dto
+```
+
+| Module | Artifact | Responsibility |
+|---|---|---|
+| `dto` | `jobsearch-dto` | Request and response data classes. No Spring or JPA dependencies. |
+| `repository` | `jobsearch-repository` | JPA entities and Spring Data repositories. Depends on no internal module. |
+| `service` | `jobsearch-service` | Business logic, job source adapters and scheduling. |
+| `controller` | `jobsearch-controller` | REST controllers. Uses DTOs only, never entities. |
+| `app` | `jobsearch-app` | `@SpringBootApplication` entry point and `application.yml`. Packages everything into a runnable jar. |
+
+Dependencies only point downward. A lower layer must never depend on a higher one.
+
+Packages follow the pattern `com.jobsearch.<module>`. The app scans `com.jobsearch`, so beans in any module are picked up.
+
+## Prerequisites
+- JDK 17 or newer, on `PATH` or set as `JAVA_HOME`
+- No Maven install needed, because the wrapper (`mvnw` / `mvnw.cmd`) downloads Maven 3.9.16
+
+## Build and test
+Run these from `backend/`:
+
+```bash
+./mvnw clean verify          # compile and test all modules
+```
+
+On Windows, use `mvnw.cmd` instead of `./mvnw`.
+
+## Run
+```bash
+./mvnw install -DskipTests   # install the modules so the app module can resolve them
+./mvnw -pl app spring-boot:run
+```
+
+Or run the packaged jar:
+
+```bash
+java -jar app/target/jobsearch-app-0.1.0-SNAPSHOT.jar
+```
+
+The app listens on **http://localhost:8080**. To check that it's running:
+
+```bash
+curl http://localhost:8080/actuator/health   # {"status":"UP",...}
+```

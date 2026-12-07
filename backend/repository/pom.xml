@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.jobsearch</groupId>
+        <artifactId>jobsearch-backend</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>jobsearch-repository</artifactId>
+    <name>jobsearch-repository</name>
+    <description>JPA entities and Spring Data repositories. Depends on no internal module.</description>
+
+    <!-- spring-boot-starter-data-jpa and H2 are added in #2/#3 -->
+    <dependencies>
+    </dependencies>
+
+</project>

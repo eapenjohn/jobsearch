@@ -40,3 +40,6 @@ tmp/
 
 # App snapshots (local review only)
 snapshots/
+
+# Maven
+target/
