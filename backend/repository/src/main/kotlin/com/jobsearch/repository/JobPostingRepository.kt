@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.Specification
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
+import org.springframework.data.jpa.repository.Query
 import java.time.Instant
 
 interface JobPostingRepository : JpaRepository<JobPosting, Long>, JpaSpecificationExecutor<JobPosting> {
@@ -24,4 +25,25 @@ interface JobPostingRepository : JpaRepository<JobPosting, Long>, JpaSpecificati
     /** Convenience wrapper around [JobPostingSpecifications.matching]. */
     fun search(filter: JobPostingFilter, pageable: Pageable): Page<JobPosting> =
         findAll(JobPostingSpecifications.matching(filter), pageable)
+
+    /** Number of postings matching [filter]. */
+    fun countMatching(filter: JobPostingFilter): Long = count(JobPostingSpecifications.matching(filter))
+
+    /** Posting and applied counts per source; sources without postings are not included. */
+    @Query(
+        """
+        select p.source.id as sourceId, count(p) as total,
+               coalesce(sum(case when p.applied = true then 1 else 0 end), 0) as applied
+        from JobPosting p
+        group by p.source.id
+        """,
+    )
+    fun countPerSource(): List<SourcePostingCounts>
+}
+
+/** Row returned by [JobPostingRepository.countPerSource]. */
+interface SourcePostingCounts {
+    val sourceId: Long
+    val total: Long
+    val applied: Long
 }
