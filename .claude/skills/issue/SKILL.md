@@ -71,7 +71,7 @@ For each number, run `gh issue view <n> --json number,title,body,labels,mileston
   - follow-ups
   - the PR attribution line from the session instructions
   - for a stacked PR, the line "Stacked on #<pr> — merge that first."
-- Never merge PRs yourself.
+- Never merge PRs on your own initiative. Merge only when the user asks (see step 5).
 
 ### f. If something goes wrong
 If checks fail and you can't fix them, or the issue needs a decision from the user, **stop the batch**. Report what's finished, what's blocked and why, and what's still to do. Don't carry on to issues that depend on the failed one. Unrelated later issues can continue if the user agrees.
@@ -82,3 +82,21 @@ After the batch, give the user:
 - any acceptance criteria not met
 - the merge order for stacked PRs
 - the next ready issue (found the same way as for `next`)
+
+## 5. Merging (only when the user asks)
+1. Check that the PR is open and mergeable: `gh pr view <pr> --json state,mergeable`.
+   - For stacked PRs, merge the base PR first. Then retarget the next one with `gh pr edit <next> --base main`.
+2. Merge with a merge commit:
+   - First try `gh pr merge <pr> --merge`.
+   - If the token isn't allowed to merge, merge locally and push instead. GitHub then marks the PR as merged.
+     ```
+     git checkout main && git pull --ff-only
+     git merge --no-ff <branch> -m "Merge pull request #<pr> from eapenjohn/<branch>" -m "<PR title>"
+     git push origin main
+     ```
+3. **Close every linked issue.** For each issue listed as `Closes #<n>` in the PR body:
+   - Check it: `gh issue view <n> --json state`.
+   - If it's still open, close it: `gh issue close <n> --reason completed --comment "Completed in #<pr>."`
+   - Don't rely on the automatic close.
+4. Check that the PR shows `MERGED` and that every linked issue shows `CLOSED`.
+5. Report the merge commit, the closed issues, and the issues that are now unblocked.
