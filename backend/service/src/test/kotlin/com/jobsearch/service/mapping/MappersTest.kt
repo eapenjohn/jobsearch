@@ -2,11 +2,13 @@ package com.jobsearch.service.mapping
 
 import com.jobsearch.dto.CreateJobSourceRequest
 import com.jobsearch.dto.CreateSearchQueryRequest
+import com.jobsearch.dto.JobSourceStatus
 import com.jobsearch.dto.JobSourceType
 import com.jobsearch.dto.UpdateJobSourceRequest
 import com.jobsearch.repository.entity.JobPosting
 import com.jobsearch.repository.entity.JobSource
 import com.jobsearch.repository.entity.SearchQuery
+import com.jobsearch.repository.entity.SourceStatus
 import com.jobsearch.repository.entity.SourceType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -32,6 +34,31 @@ class MappersTest {
     fun `every SourceType has a matching JobSourceType and back`() {
         SourceType.entries.forEach { assertEquals(it, it.toDto().toEntity()) }
         assertEquals(SourceType.entries.map { it.name }, JobSourceType.entries.map { it.name })
+    }
+
+    @Test
+    fun `every SourceStatus has a matching JobSourceStatus`() {
+        SourceStatus.entries.forEach { assertEquals(it.name, it.toDto().name) }
+        assertEquals(SourceStatus.entries.map { it.name }, JobSourceStatus.entries.map { it.name })
+    }
+
+    @Test
+    fun `job source status fields map to dto`() {
+        assertEquals(Triple(JobSourceStatus.ACTIVE, null, null), source.toDto().let { Triple(it.status, it.statusReason, it.statusChangedAt) })
+
+        val changed = Instant.parse("2026-12-07T09:00:00Z")
+        val paused = JobSource(
+            name = "LinkedIn",
+            type = SourceType.LINKEDIN,
+            status = SourceStatus.NEEDS_LOGIN,
+            statusReason = "LinkedIn showed a login page",
+            statusChangedAt = changed,
+            id = 8,
+        )
+        val dto = paused.toDto()
+        assertEquals(JobSourceStatus.NEEDS_LOGIN, dto.status)
+        assertEquals("LinkedIn showed a login page", dto.statusReason)
+        assertEquals(changed, dto.statusChangedAt)
     }
 
     @Test

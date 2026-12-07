@@ -66,6 +66,21 @@ class DatabaseMigrationTest {
         assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM job_posting", Int::class.java))
     }
 
+    @Test
+    fun `V4 adds job_source status columns, defaulting existing rows to ACTIVE`() {
+        val applied = jdbc.queryForList(
+            "SELECT \"version\" FROM \"flyway_schema_history\" WHERE \"success\" = TRUE",
+            String::class.java,
+        )
+        assertTrue("4" in applied, "V4 should be applied, got $applied")
+
+        val id = insertSource("Status default")
+        val row = jdbc.queryForMap("SELECT status, status_reason, status_changed_at FROM job_source WHERE id = ?", id)
+        assertEquals("ACTIVE", row["STATUS"])
+        assertEquals(null, row["STATUS_REASON"])
+        assertEquals(null, row["STATUS_CHANGED_AT"])
+    }
+
     private fun insertSource(name: String): Long {
         jdbc.update("INSERT INTO job_source (name, type) VALUES (?, 'LINKEDIN')", name)
         return jdbc.queryForObject("SELECT id FROM job_source WHERE name = ?", Long::class.java, name)!!

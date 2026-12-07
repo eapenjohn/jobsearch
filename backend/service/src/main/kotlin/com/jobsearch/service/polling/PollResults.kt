@@ -20,6 +20,6 @@ data class PollSummary(val queries: List<QueryPollResult>, val durationMillis: L
 
 class SourceNotFoundException(val sourceId: Long) : RuntimeException("Job source $sourceId does not exist")
 
-/** The source exists but cannot be polled right now (disabled, or no adapter for its type). */
+/** The source exists but cannot be polled right now (disabled, paused, or no adapter for its type). */
 class SourceNotPollableException(val sourceId: Long, reason: String) :
     RuntimeException("Job source $sourceId cannot be polled: $reason")

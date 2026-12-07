@@ -33,7 +33,24 @@ data class JobSourceDto(
     val enabled: Boolean,
     val pollIntervalSeconds: Int,
     val createdAt: Instant,
+    /** Only ACTIVE sources are polled; the others wait for you (sign in again, or wait out a checkpoint). */
+    val status: JobSourceStatus,
+    /** Why the source was paused; null while ACTIVE. */
+    val statusReason: String?,
+    /** When [status] last changed; null if it never has. */
+    val statusChangedAt: Instant?,
 )
+
+/** Polling status of a source, as exposed by the API. Mirrors the repository's SourceStatus by name. */
+enum class JobSourceStatus {
+    ACTIVE,
+
+    /** The source showed a login page. */
+    NEEDS_LOGIN,
+
+    /** The source showed a security checkpoint or CAPTCHA. */
+    PAUSED_CHECKPOINT,
+}
 
 /**
  * Required fields are nullable so a missing value produces a field-level validation error
