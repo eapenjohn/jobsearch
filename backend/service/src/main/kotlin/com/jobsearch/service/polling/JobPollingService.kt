@@ -5,6 +5,7 @@ import com.jobsearch.repository.JobSourceRepository
 import com.jobsearch.repository.SearchQueryRepository
 import com.jobsearch.repository.entity.JobPosting
 import com.jobsearch.repository.entity.SearchQuery
+import com.jobsearch.repository.entity.SourceStatus
 import com.jobsearch.service.source.FetchedJob
 import com.jobsearch.service.source.JobSourceRegistry
 import org.slf4j.LoggerFactory
@@ -38,7 +39,10 @@ class JobPollingService(
     private val log = LoggerFactory.getLogger(javaClass)
     private val lock = ReentrantLock()
 
-    /** Polls every enabled query (of an enabled source) whose interval has elapsed. Skips if a poll is running. */
+    /**
+     * Polls every enabled query (of an enabled, ACTIVE source) whose interval has elapsed. Skips if a poll is running.
+     * Paused sources (see [SourceStatusService]) are skipped quietly; the warning was logged when they were paused.
+     */
     fun pollDue(): PollSummary? {
         if (!lock.tryLock()) {
             log.debug("Skipping scheduled poll: another poll is still running")
@@ -46,7 +50,8 @@ class JobPollingService(
         }
         try {
             val now = clock.instant()
-            val due = queries.findAllByEnabledTrueAndSourceEnabledTrue().filter { isDue(it, now) }
+            val due = queries.findAllByEnabledTrueAndSourceEnabledTrueAndSourceStatus(SourceStatus.ACTIVE)
+                .filter { isDue(it, now) }
             return pollAll(due)
         } finally {
             lock.unlock()
@@ -57,6 +62,10 @@ class JobPollingService(
     fun pollSource(sourceId: Long): PollSummary = lock.withLock {
         val source = sources.findById(sourceId).orElseThrow { SourceNotFoundException(sourceId) }
         if (!source.enabled) throw SourceNotPollableException(sourceId, "the source is disabled")
+        if (source.status != SourceStatus.ACTIVE) {
+            val reason = source.statusReason?.let { ": $it" } ?: ""
+            throw SourceNotPollableException(sourceId, "the source is paused (${source.status}$reason); resume it first")
+        }
         if (registry.find(source.type) == null) {
             throw SourceNotPollableException(sourceId, "no adapter is available for type ${source.type}")
         }

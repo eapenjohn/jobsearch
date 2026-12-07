@@ -4,6 +4,7 @@ import com.jobsearch.repository.JobSourceRepository
 import com.jobsearch.repository.SearchQueryRepository
 import com.jobsearch.repository.entity.JobSource
 import com.jobsearch.repository.entity.SearchQuery
+import com.jobsearch.repository.entity.SourceStatus
 import com.jobsearch.repository.entity.SourceType
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -55,5 +56,14 @@ class SourcePollEndpointTest {
     fun `disabled source gives 409`() {
         val off = sources.save(JobSource(name = "Endpoint off", type = SourceType.FAKE, enabled = false))
         assertEquals(409, post("/api/sources/${off.id}/poll").statusCode())
+    }
+
+    @Test
+    fun `paused source gives 409`() {
+        val paused = sources.save(
+            JobSource(name = "Endpoint paused", type = SourceType.FAKE, status = SourceStatus.NEEDS_LOGIN, statusReason = "login page"),
+        )
+        queries.save(SearchQuery(source = paused, keywords = "kotlin"))
+        assertEquals(409, post("/api/sources/${paused.id}/poll").statusCode())
     }
 }
