@@ -31,6 +31,7 @@ You rejected email alerts and chose browser automation, because it's the only fr
 ### 1. Browser-driven LinkedIn search (automatic)
 The `LINKEDIN` source adapter (#7) uses **Playwright for Java** with Chromium to run LinkedIn job searches and save the results.
 
+- **Amended 2026-12-07: no sign-in in the app.** The app has no `linkedin-login` command and never opens a login page. It only uses a browser profile that is **already signed in**, which you sign in yourself, outside the app (backend README, "LinkedIn browser"). A signed-out session still pauses the source as `NEEDS_LOGIN`. Where the points below mention the setup command, read "sign the profile in again outside the app". The details are in [the scraper design](../design/linkedin-scraper.md).
 - **Session:** the browser uses a **dedicated persistent profile** (for example `${JOBSEARCH_DATA_DIR}/browser/linkedin`, git-ignored).
   - You log in **once, by hand**, in a visible browser window opened by a setup command. The app never stores your LinkedIn password.
   - Polling then runs headless, reusing that profile's session.

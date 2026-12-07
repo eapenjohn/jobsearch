@@ -99,6 +99,31 @@ class SourceStatusServiceTest {
     }
 
     @Test
+    fun `a warning shows on an active source without pausing it, and can be cleared`() {
+        val source = sourceWithQuery()
+
+        status.warn(source.id!!, "parser finds no cards")
+        assertEquals(SourceStatus.ACTIVE, reload(source).status)
+        assertEquals("parser finds no cards", reload(source).statusReason)
+        assertEquals(1, polling.pollDue()!!.queries.size, "still polled")
+
+        status.clearWarning(source.id!!)
+        assertNull(reload(source).statusReason)
+    }
+
+    @Test
+    fun `a warning never replaces the reason a source was paused for`() {
+        val source = sourceWithQuery()
+        status.pause(source.id!!, SourceStatus.NEEDS_LOGIN, "signed out")
+
+        status.warn(source.id!!, "parser finds no cards")
+        status.clearWarning(source.id!!)
+
+        assertEquals(SourceStatus.NEEDS_LOGIN, reload(source).status)
+        assertEquals("signed out", reload(source).statusReason)
+    }
+
+    @Test
     fun `pausing records status, reason and the time from the clock`() {
         val source = sourceWithQuery()
 

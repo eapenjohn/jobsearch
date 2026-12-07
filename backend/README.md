@@ -56,6 +56,44 @@ curl http://localhost:8080/actuator/health   # {"status":"UP",...}
 ## Settings
 All settings, including the LinkedIn searches and poll interval in `app/src/main/resources/linkedin.yml` and how to override them, are described in the [root README](../README.md#2-settings).
 
+## LinkedIn browser
+The LinkedIn source drives a Chromium browser with [Playwright for Java](https://playwright.dev/java/) (pinned in `service/pom.xml`). See [ADR 001](../docs/adr/001-linkedin-source.md).
+
+### 1. Install the browser (once)
+Run from `backend/`, after `./mvnw install -DskipTests`:
+
+```bash
+./mvnw -pl service exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"
+```
+
+This downloads the Chromium build that matches the pinned Playwright version into Playwright's cache (`%LOCALAPPDATA%\ms-playwright` on Windows, `~/.cache/ms-playwright` on Linux, `~/Library/Caches/ms-playwright` on macOS). Run it again after upgrading Playwright. The app never downloads a browser on its own. Without one it still starts, and only the LinkedIn browser fails, with a message that names this command.
+
+### 2. Provide an already signed-in profile
+The app **never signs in to LinkedIn**. It has no login command and never opens a login page, enters, stores or sees credentials. It only uses a browser profile folder (`profile-dir`) that is **already signed in**.
+
+You sign that profile in yourself, outside the app, with Playwright's own browser. With the app stopped (a profile can only be open in one browser at a time), run from `backend/`:
+
+```bash
+./mvnw -pl service exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="open --user-data-dir=app/data/browser/linkedin https://www.linkedin.com/"
+```
+
+- Sign in to LinkedIn in that window by hand, then close it. The session cookies stay in the folder.
+- The folder must match `profile-dir`. The default is `<data-dir>/browser/linkedin`, which is `app/data/browser/linkedin` when the app runs from `backend/app`.
+- Polls then open the same profile headless and reuse the session.
+- If LinkedIn signs the session out, the LinkedIn source pauses as `NEEDS_LOGIN`. Sign in again the same way, then resume the source on the **Sources** page.
+
+### Settings (`app/src/main/resources/linkedin.yml`, under `jobsearch.sources.linkedin.browser`)
+| Setting | Default | What it does |
+|---|---|---|
+| `profile-dir` | `${jobsearch.data-dir}/browser/linkedin` | The already signed-in browser profile |
+| `headless` | `true` | Polls run without a window |
+| `navigation-timeout` | `PT30S` | Timeout for each page load |
+
+> 🔒 **The profile folder holds your LinkedIn session cookies.** Anyone with a copy can use your LinkedIn account. It sits under the git-ignored data folder: never commit, share, upload or screenshot it. To sign out completely, stop the app and delete the folder.
+
+### Tests
+`LinkedInBrowserTest` and `BrowserPageLoaderTest` drive a real headless Chromium against local pages and anonymised fixtures only, never linkedin.com and with no network. They are skipped, not failed, when the browser isn't installed.
+
 ## Database
 The app stores its data in a **local H2 database file**, so it survives restarts. **Flyway** manages the schema.
 

@@ -77,7 +77,7 @@ The LinkedIn searches and how often they run live in their own file, imported by
 jobsearch:
   sources:
     linkedin:
-      enabled: false                # turn on after the one-time login (step 5)
+      enabled: false                # turn on once the browser profile is signed in (section 6)
       poll-interval: PT10M          # how often every search runs; minimum PT5M
       pause-between-searches: PT5S  # searches never run in parallel
       max-searches: 10
@@ -94,6 +94,13 @@ jobsearch:
 3. Copy the address bar into `url`.
 
 Only the first results page of each search is read.
+
+**What happens at startup:** the settings are checked and copied into the database, so restarting is all it takes to apply a change.
+- A search `url` that isn't a `https://www.linkedin.com/jobs/search...` URL, or a missing, invalid (`[a-z0-9-]`, at most 100 characters) or duplicate `name`, stops startup with a message naming the entry, e.g. `jobsearch.sources.linkedin.searches[1] (name 'kotlin'): duplicate name`.
+- There is one **LinkedIn** source. Its `enabled` flag and poll interval come from the settings; a `poll-interval` below `PT5M` is raised to `PT5M` with a warning.
+- Each search becomes a query keyed by its `name`. A search you remove is **disabled, not deleted**, so the jobs it found keep their link. Searches beyond `max-searches` are ignored with a warning.
+- The log shows one line, e.g. `LinkedIn settings: enabled=true, interval=PT10M, 2 searches (1 new, 1 updated, 0 disabled)`.
+- The LinkedIn source and its queries are managed by this file, not through the API or the **Sources** page.
 
 **Keeping your own searches out of git:** put them in `config/linkedin.yml` in the folder you start the backend from (`backend/app/` with `spring-boot:run`). That file overrides the bundled one, and `config/linkedin.yml` is git-ignored. Environment variables work too:
 
@@ -185,20 +192,20 @@ node .claude/skills/run-app/run.mjs clear-demo    # needs the backend running in
 **Full reset (everything, including real data):** stop the app (`/stop-app`, or `run.mjs stop`), then delete the data folder, `backend/app/data/` by default. Flyway recreates an empty schema on the next start. Copy the folder first if you might want the data back.
 
 ## 6. End to end with LinkedIn (planned)
-This needs #33–#36 and #7. The steps will be:
+This needs #33–#36 and #7. The steps will be (steps 1 and 2 are detailed in [backend/README.md](backend/README.md#linkedin-browser)):
 1. **Install the browser once:**
 
    ```bash
    cd backend && ./mvnw -pl service exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"
    ```
-2. **Sign in once, by hand,** in the window that opens. Your password is never stored; the session is kept in `<data-dir>/browser/linkedin`.
+2. **Provide an already signed-in browser profile.** The app never signs in: sign the profile folder in yourself, by hand, in a window Playwright opens on it (with the app stopped). The session is kept in `<data-dir>/browser/linkedin`.
 
    ```bash
-   ./mvnw -pl app spring-boot:run -Dspring-boot.run.arguments=--linkedin-login
+   cd backend && ./mvnw -pl service exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="open --user-data-dir=app/data/browser/linkedin https://www.linkedin.com/"
    ```
 3. **Add your searches** to `config/linkedin.yml` (step 2) and set `enabled: true`.
 4. **Start the backend and frontend** (steps 3 and 4). Each search runs every `poll-interval`, and new openings appear under **New openings**.
-5. **If LinkedIn shows a login page or CAPTCHA,** the LinkedIn source pauses. Run step 2 again, then resume it on the **Sources** page.
+5. **If the session is signed out or LinkedIn shows a CAPTCHA,** the LinkedIn source pauses. Sign the profile in again as in step 2, then resume the source on the **Sources** page. If searches keep finding no job cards, the source shows a warning and keeps polling: LinkedIn has probably changed its page.
 
 ## 7. Tests
 ```bash

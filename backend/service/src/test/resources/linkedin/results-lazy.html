@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  Hand-written, anonymised stand-in for LinkedIn's signed-in results list, which is virtualised: all 25
+  <li data-occludable-job-id> exist, but only the cards near the visible part of the list have content.
+  The script fills a card once it is scrolled into view. Used by BrowserPageLoaderTest (scrolling).
+-->
+<html><head><style>
+  body { margin: 0; }
+  .scaffold-layout__list { height: 400px; overflow-y: auto; }
+  .scaffold-layout__list li { height: 120px; list-style: none; }
+</style></head>
+<body>
+<main>
+  <div class="scaffold-layout__list">
+    <ul id="list"></ul>
+  </div>
+</main>
+<script>
+  const list = document.getElementById('list');
+  const container = document.querySelector('.scaffold-layout__list');
+  for (let i = 1; i <= 25; i++) {
+    const li = document.createElement('li');
+    li.setAttribute('data-occludable-job-id', String(4300000000 + i));
+    list.appendChild(li);
+  }
+  function render() {
+    const bottom = container.scrollTop + container.clientHeight;
+    for (const li of list.children) {
+      if (li.childElementCount === 0 && li.offsetTop < bottom) {
+        const id = li.getAttribute('data-occludable-job-id');
+        li.innerHTML = '<div class="job-card-container" data-job-id="' + id + '">' +
+          '<a class="job-card-list__title--link" href="/jobs/view/' + id + '/"><strong>Example Role ' + id + '</strong></a>' +
+          '<div class="artdeco-entity-lockup__subtitle">Example Company</div></div>';
+      }
+    }
+  }
+  container.addEventListener('scroll', render);
+  render();
+</script>
+</body></html>

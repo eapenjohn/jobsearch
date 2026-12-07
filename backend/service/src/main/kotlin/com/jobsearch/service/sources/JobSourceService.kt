@@ -11,6 +11,7 @@ import com.jobsearch.service.NotFoundException
 import com.jobsearch.service.mapping.applyTo
 import com.jobsearch.service.mapping.toDto
 import com.jobsearch.service.mapping.toEntity
+import com.jobsearch.service.source.linkedin.ManagedSourceGuard
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -30,6 +31,7 @@ class JobSourceService(
     @Transactional
     fun create(request: CreateJobSourceRequest): JobSourceDto {
         val entity = request.toEntity()
+        ManagedSourceGuard.requireNotManaged(entity.type) // LinkedIn comes from linkedin.yml
         requireUniqueName(entity.name)
         return sources.save(entity).toDto()
     }
@@ -37,6 +39,7 @@ class JobSourceService(
     @Transactional
     fun update(id: Long, request: UpdateJobSourceRequest): JobSourceDto {
         val source = find(id)
+        ManagedSourceGuard.requireEditable(source)
         request.name?.trim()?.let { if (it != source.name) requireUniqueName(it) }
         return request.applyTo(source).let { sources.save(it) }.toDto()
     }
@@ -45,6 +48,7 @@ class JobSourceService(
     @Transactional
     fun delete(id: Long) {
         val source = find(id)
+        ManagedSourceGuard.requireEditable(source)
         if (postings.existsBySourceId(id)) {
             throw ConflictException(
                 "SOURCE_HAS_POSTINGS",
