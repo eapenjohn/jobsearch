@@ -32,6 +32,7 @@ Use the pages the user named. Otherwise capture the pages that show the change:
 | Backend API | the affected endpoints' JSON responses, `/swagger-ui.html` once it exists (#11), `/actuator/health` |
 | Database / schema | `/h2-console` (dev profile), `/actuator/health` |
 | Build / config only | `/actuator/health` |
+| Backend code with no endpoint yet (entities, DTOs, services) | a **test report** of the new tests (see below), plus `/actuator/health` if startup behaviour changed |
 
 ## 3. Capture
 ```
@@ -53,6 +54,18 @@ node .claude/skills/app-snapshot/h2-snapshot.mjs http://localhost:8080 "jdbc:h2:
 - Each `label::SQL` argument saves `h2-<label>.png`. Pick queries that show the change: new migration rows, new columns or constraints, or sample data the feature wrote.
 - `h2-schema.png` (the table list) is also saved. Drop it if the query images already show the tables.
 - Use `--out=<dir>` with the same folder for `snapshot.mjs`, so one `publish.mjs` run covers everything.
+
+### Backend code with nothing to show yet: test report
+Render the Maven Surefire results as a page, then capture it:
+```
+cd backend && ./mvnw -q clean verify && cd -
+node .claude/skills/app-snapshot/test-report.mjs --title="#<n> <title>: test results" --out=<dir>/report.html \
+  [--include="com\.jobsearch\.(dto|service\.mapping)"] backend/<module>/target/surefire-reports [...]
+MSYS_NO_PATHCONV=1 node .claude/skills/app-snapshot/snapshot.mjs "file:///<dir>/" report.html --viewports=desktop --themes=light --out=<snapDir>
+```
+- Build the PR's own branch first, so the report reflects that branch.
+- `--include` limits the report to the PR's new test classes.
+- Rename the image to something meaningful, e.g. `test-results-repository.png`, before publishing.
 
 ## Privacy check before publishing
 Images go to a **public** repo. Before publishing, make sure no screenshot shows:
