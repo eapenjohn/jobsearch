@@ -30,9 +30,22 @@ class JobSource(
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant = Instant.now(),
 
+    /** Paused statuses are set by SourceStatusService; the poller only runs ACTIVE sources. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    var status: SourceStatus = SourceStatus.ACTIVE,
+
+    /** Why the source was paused, e.g. "LinkedIn showed a login page"; null while ACTIVE. */
+    @Column(name = "status_reason", length = 1000)
+    var statusReason: String? = null,
+
+    /** When [status] last changed; null if it never has. */
+    @Column(name = "status_changed_at")
+    var statusChangedAt: Instant? = null,
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 ) {
-    override fun toString() = "JobSource(id=$id, name=$name, type=$type, enabled=$enabled)"
+    override fun toString() = "JobSource(id=$id, name=$name, type=$type, enabled=$enabled, status=$status)"
 }
