@@ -1,16 +1,22 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
-import { AppRoutes } from './AppRoutes';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockApi, page, stats } from './test/mockApi';
+import { renderApp } from './test/render';
 
 function renderAt(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
-    </MemoryRouter>,
-  );
+  return renderApp(path);
 }
+
+beforeEach(() => {
+  mockApi({
+    'GET /api/jobs': () => ({ body: page([]) }),
+    'GET /api/stats': () => ({ body: stats }),
+    'GET /api/applications': () => ({ body: page([]) }),
+    'GET /api/sources': () => ({ body: [] }),
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
 
 describe('app routes', () => {
   it.each([
