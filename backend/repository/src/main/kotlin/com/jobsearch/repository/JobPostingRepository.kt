@@ -15,6 +15,9 @@ interface JobPostingRepository : JpaRepository<JobPosting, Long>, JpaSpecificati
     /** De-duplication check used by the poller before saving a fetched posting. */
     fun existsBySourceIdAndExternalId(sourceId: Long, externalId: String): Boolean
 
+    /** True when the source has any postings (it can then not be deleted). */
+    fun existsBySourceId(sourceId: Long): Boolean
+
     @EntityGraph(attributePaths = ["source"])
     fun findByDiscoveredAtAfter(since: Instant, pageable: Pageable): Page<JobPosting>
 

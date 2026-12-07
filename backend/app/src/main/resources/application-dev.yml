@@ -11,3 +11,6 @@ jobsearch:
     fake:
       jobs-per-bucket: 3
       bucket: PT1M
+  # The Vite dev server proxies /api, but allow direct browser calls from it too.
+  cors:
+    allowed-origins: http://localhost:5173

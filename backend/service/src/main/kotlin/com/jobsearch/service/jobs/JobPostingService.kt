@@ -42,6 +42,10 @@ class JobPostingService(
         return postings.search(filter, normalise(pageable)).toPageResponse { it.toDto() }
     }
 
+    /** One posting by id. @throws NotFoundException if it does not exist. */
+    @Transactional(readOnly = true)
+    fun get(id: Long): JobPostingDto = postings.findById(id).orElseThrow { NotFoundException("Job posting", id) }.toDto()
+
     /**
      * Marks posting [id] as applied or not.
      * - Marking sets `appliedAt` to now; marking an already-applied posting keeps its original `appliedAt`.
