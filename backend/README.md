@@ -53,6 +53,9 @@ The app listens on **http://localhost:8080**. To check that it's running:
 curl http://localhost:8080/actuator/health   # {"status":"UP",...}
 ```
 
+## Settings
+All settings, including the LinkedIn searches and poll interval in `app/src/main/resources/linkedin.yml` and how to override them, are described in the [root README](../README.md#2-settings).
+
 ## Database
 The app stores its data in a **local H2 database file**, so it survives restarts. **Flyway** manages the schema.
 

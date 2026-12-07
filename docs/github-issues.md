@@ -484,3 +484,20 @@ Send a scheduled email digest of new job openings, built from the app's own data
 - With notifications enabled and new postings in the database, one digest email arrives per interval, listing each new posting exactly once.
 - No email is sent for an interval with no new postings.
 - A failed send doesn't lose postings. They appear in the next successful digest.
+
+---
+
+## LinkedIn browser search (ADR 001)
+
+After ADR 001, the LinkedIn work is split into the issues below. Their full bodies live on GitHub, and the numbers below are the GitHub issue numbers. Issue 7 above was **rewritten** as the step that assembles these parts into the adapter.
+
+| GitHub # | Title | Labels | Milestone | Depends on |
+|---|---|---|---|---|
+| #33 | LinkedIn: Playwright browser setup, persistent profile and login command | `backend`, `infra` | M2 | #1 |
+| #34 | LinkedIn: search URLs and poll interval in app settings, synced at startup | `backend` | M2 | #3, #6 |
+| #35 | LinkedIn: parse job cards from search results pages | `backend`, `test` | M2 | #6 |
+| #36 | Source status: pause a source on login wall or checkpoint | `backend` | M2 | #3 |
+| #7 | LinkedIn: assemble the browser-based search adapter (rewritten) | `backend` | M2 | #6, #33, #34, #35, #36 |
+| #37 | Manual import of a LinkedIn job URL | `backend` | M3 | #3, #4, #11 |
+| #38 | Frontend: LinkedIn source status, re-login prompt and "Add job" form | `frontend` | M4 | #19, #36, #37 |
+| #32 | Email a scheduled digest of new openings (item 22 above) | `backend` | M3 | #3, #8 |

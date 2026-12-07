@@ -46,3 +46,7 @@ target/
 
 # Local H2 database files
 data/
+
+# Local settings overrides (personal LinkedIn searches etc.)
+**/config/linkedin.yml
+**/config/application.yml

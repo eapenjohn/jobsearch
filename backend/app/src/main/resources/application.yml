@@ -1,6 +1,11 @@
 spring:
   application:
     name: jobsearch
+  config:
+    # LinkedIn searches and poll interval (ADR 001). A ./config/linkedin.yml next to the app overrides the bundled one.
+    import:
+      - optional:classpath:linkedin.yml
+      - optional:file:./config/linkedin.yml
   datasource:
     # File-based H2 database so data survives restarts.
     # AUTO_SERVER lets the H2 console or an IDE connect while the app is running.

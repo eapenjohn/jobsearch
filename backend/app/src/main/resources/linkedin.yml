@@ -1,0 +1,33 @@
+# LinkedIn source settings (ADR 001). Imported by application.yml.
+#
+# Change these without rebuilding in either of these ways:
+#   - put an edited copy at ./config/linkedin.yml in the directory the app runs from, or
+#   - set environment variables, e.g.
+#       JOBSEARCH_SOURCES_LINKEDIN_POLLINTERVAL=PT15M
+#       JOBSEARCH_SOURCES_LINKEDIN_SEARCHES_0_NAME=kotlin-berlin
+#       JOBSEARCH_SOURCES_LINKEDIN_SEARCHES_0_URL=https://www.linkedin.com/jobs/search/?keywords=kotlin
+jobsearch:
+  sources:
+    linkedin:
+      # Turn on after signing in once with the linkedin-login command (#33).
+      enabled: false
+
+      # How often every search below is run. Minimum PT5M; anything lower is raised to PT5M.
+      poll-interval: PT10M
+
+      # Pause between two searches within one poll (searches never run in parallel).
+      pause-between-searches: PT5S
+
+      # Extra searches beyond this are ignored, with a warning.
+      max-searches: 10
+
+      # The LinkedIn job searches to run. To get a URL, open https://www.linkedin.com/jobs/search/,
+      # set keywords, location and filters (remote, date posted, experience, ...), then copy
+      # the address bar. Only the first results page is read. Tip: sort by "Most recent".
+      # Each name must be unique; renaming a search starts it as a new search.
+      searches: []
+      # searches:
+      #   - name: kotlin-berlin
+      #     url: https://www.linkedin.com/jobs/search/?keywords=kotlin%20developer&location=Berlin&sortBy=DD
+      #   - name: remote-backend
+      #     url: https://www.linkedin.com/jobs/search/?keywords=backend%20engineer&f_WT=2&sortBy=DD
