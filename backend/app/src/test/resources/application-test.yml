@@ -2,3 +2,8 @@
 spring:
   datasource:
     url: jdbc:h2:mem:test-${random.uuid};DB_CLOSE_DELAY=-1
+
+jobsearch:
+  # Tests trigger polls explicitly; no background scheduler.
+  polling:
+    enabled: false

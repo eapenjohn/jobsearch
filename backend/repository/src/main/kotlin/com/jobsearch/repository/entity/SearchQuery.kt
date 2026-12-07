@@ -34,6 +34,10 @@ class SearchQuery(
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant = Instant.now(),
 
+    /** Last time the poller ran this query (successfully or not); null until the first poll. */
+    @Column(name = "last_polled_at")
+    var lastPolledAt: Instant? = null,
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

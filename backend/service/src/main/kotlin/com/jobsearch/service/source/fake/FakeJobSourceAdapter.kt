@@ -19,6 +19,8 @@ data class FakeSourceProperties(
     val jobsPerBucket: Int = 3,
     /** Polls within the same bucket return the same postings, like a real listing page. */
     val bucket: Duration = Duration.ofMinutes(1),
+    /** A query with exactly these keywords makes fetch() throw, to try out error handling. Blank disables it. */
+    val failOnKeywords: String = "simulate-failure",
 ) {
     init {
         require(jobsPerBucket in 0..50) { "jobsearch.sources.fake.jobs-per-bucket must be 0..50" }
@@ -41,6 +43,9 @@ class FakeJobSourceAdapter(
     override val type = SourceType.FAKE
 
     override fun fetch(query: SearchQuery, since: Instant?): List<FetchedJob> {
+        if (properties.failOnKeywords.isNotBlank() && query.keywords.trim() == properties.failOnKeywords) {
+            throw IllegalStateException("Simulated failure for query '${query.keywords}'")
+        }
         val now = clock.instant()
         val bucketMillis = properties.bucket.toMillis()
         val bucket = now.toEpochMilli() / bucketMillis
