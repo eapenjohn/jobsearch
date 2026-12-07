@@ -494,7 +494,7 @@ After ADR 001, the LinkedIn work is split into the issues below. Their full bodi
 | GitHub # | Title | Labels | Milestone | Depends on |
 |---|---|---|---|---|
 | #33 | LinkedIn: Playwright browser setup, persistent profile and login command | `backend`, `infra` | M2 | #1 |
-| #34 | LinkedIn: build job-search URLs from search queries | `backend` | M2 | #3 |
+| #34 | LinkedIn: search URLs and poll interval in app settings, synced at startup | `backend` | M2 | #3, #6 |
 | #35 | LinkedIn: parse job cards from search results pages | `backend`, `test` | M2 | #6 |
 | #36 | Source status: pause a source on login wall or checkpoint | `backend` | M2 | #3 |
 | #7 | LinkedIn: assemble the browser-based search adapter (rewritten) | `backend` | M2 | #6, #33, #34, #35, #36 |

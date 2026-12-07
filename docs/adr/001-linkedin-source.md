@@ -34,13 +34,7 @@ The `LINKEDIN` source adapter (#7) uses **Playwright for Java** with Chromium to
 - **Session:** the browser uses a **dedicated persistent profile** (for example `${JOBSEARCH_DATA_DIR}/browser/linkedin`, git-ignored).
   - You log in **once, by hand**, in a visible browser window opened by a setup command. The app never stores your LinkedIn password.
   - Polling then runs headless, reusing that profile's session.
-- **One search per `SearchQuery`:** the adapter opens LinkedIn's normal job-search URL, built from the query:
-  - `keywords` and `location`
-  - the remote filter when `remote = true`
-  - sorted by **most recent**
-  - restricted to roughly the last day (`f_TPR`)
-
-  It reads only the **first page** of results.
+- **Searches are configured as URLs in the app settings,** not built from database rows. You open LinkedIn's job search, set keywords, location and filters, and **copy the URL** into `linkedin.yml` (see "Settings" below). The adapter opens each URL as-is and reads only the **first page** of results.
 - **Parsing:** for each job card, it reads:
   - the **LinkedIn job ID**, which becomes `externalId`, from the card's job link or data attribute; `url` is the canonical `https://www.linkedin.com/jobs/view/<id>/`
   - **title, company and location**
@@ -48,10 +42,10 @@ The `LINKEDIN` source adapter (#7) uses **Playwright for Java** with Chromium to
 
   Job detail pages are not opened, so it's one page load per query per poll. Cards that are already stored are skipped by the duplicate check (#8).
 - **Polling rate (conservative by design):**
-  - **every 10 minutes per source by default** (`poll_interval_seconds = 600`)
-  - **minimum 5 minutes**, enforced by the adapter even if the source is set lower
-  - queries are run **one after another**, never in parallel, with a pause of a few seconds between them
-  - **at most 10 enabled LinkedIn queries**
+  - **every 10 minutes by default** (`poll-interval: PT10M`)
+  - **minimum 5 minutes**; a lower setting is raised to 5 minutes
+  - searches are run **one after another**, never in parallel, with a pause between them (`pause-between-searches`, default 5 seconds)
+  - **at most 10 searches** (`max-searches`)
 - **Stop, don't push through:** if LinkedIn shows a login page, a security checkpoint, a CAPTCHA or an unusual-activity warning, the adapter:
   1. stops polling that source, saving a status such as `NEEDS_ATTENTION` with the reason
   2. logs a warning
@@ -59,7 +53,25 @@ The `LINKEDIN` source adapter (#7) uses **Playwright for Java** with Chromium to
 
   It **never** tries to solve CAPTCHAs, hide that it's automated, or rotate IP addresses or accounts.
 - **No personal data collected:** it reads only job-card fields. It never touches profiles, messages or people data.
-- **Configuration:** profile path, headless flag, timeouts and the query limit go under `jobsearch.sources.linkedin.*` in `application.yml`. The browser is installed by the setup step and isn't bundled.
+- **Settings (amended 2026-12-07):** every LinkedIn setting lives in **`backend/app/src/main/resources/linkedin.yml`**, under `jobsearch.sources.linkedin`, which `application.yml` imports.
+
+  | Setting | Default | Meaning |
+  |---|---|---|
+  | `enabled` | `false` | turn on after signing in with `linkedin-login` |
+  | `poll-interval` | `PT10M` | how often every search runs; minimum `PT5M` |
+  | `pause-between-searches` | `PT5S` | gap between two searches in one poll |
+  | `max-searches` | `10` | extra searches are ignored with a warning |
+  | `searches[]` | none | `name` (unique) and `url` (a `linkedin.com/jobs/search` URL) |
+  | `profile-dir`, `headless`, `navigation-timeout` | see #33 | browser settings |
+
+  - **Overriding without a rebuild:** an edited copy at `./config/linkedin.yml` next to the running app overrides the bundled file. Environment variables also work, for example `JOBSEARCH_SOURCES_LINKEDIN_POLLINTERVAL=PT15M`.
+  - **Startup sync:** at startup, the configured searches are **synced into the database**.
+    - There is one `LINKEDIN` `job_source`, whose `poll_interval_seconds` comes from `poll-interval` and whose `enabled` flag comes from `enabled`.
+    - There is one `search_query` per search, keyed by `name`, with the URL stored in a new `search_url` column.
+    - A search removed from the settings is **disabled, not deleted**, so its postings keep their link.
+  - **Why sync into the database:** the poller (#8), duplicate check and job links keep working unchanged.
+  - **The settings file is the source of truth for LinkedIn.** Its source and queries are read-only in the API and UI.
+- The browser is installed by the setup step and isn't bundled.
 
 ### 2. Manual import (fallback)
 - **API:** an endpoint, part of #11, accepts a LinkedIn job URL plus title, company and location typed in by you. It extracts the job ID and saves the posting under the LinkedIn source with the same duplicate check. It doesn't fetch the page.
@@ -92,13 +104,16 @@ The app never reads LinkedIn's emails. Email works the other way round: the app 
   - The UI (#16) should show when each source was last polled, so the filters can be read correctly.
 - **#7's scope:**
   - Playwright browser management and a **`linkedin-login` setup command** that opens a visible browser on the persistent profile
-  - the search URL builder and the results-page parser, with snapshot tests
+  - opening the configured search URLs (#34 owns the settings and the startup sync into the database), and the results-page parser, with snapshot tests
   - pausing on checkpoints or login walls
   - enforcing the polling rate
 
   "Rate limits" in #7 means the 5-minute minimum interval, queries run one at a time, and backing off once a checkpoint is detected.
 - **New dependency:** `com.microsoft.playwright:playwright` in the `service` module, plus a one-off browser install (`mvn exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"`), to be documented in the backend README.
-- **Schema:** pausing needs per-source status fields (`status`, `status_reason`, `last_polled_at`). These come in a migration in #8, which already plans `last_polled_at`.
+- **Schema:**
+  - Pausing needs per-source status fields (`status`, `status_reason`), added in #36.
+  - `last_polled_at` is tracked per search query (#8).
+  - The configured search URL needs `search_query.search_url` and a unique `config_key`, both added in #34.
 - **Privacy:** the browser profile holds your LinkedIn session cookies. It stays in the local, git-ignored data folder and must never be committed, shared or published in snapshots.
 
 ## References
