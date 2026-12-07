@@ -67,7 +67,7 @@ The `LINKEDIN` source adapter (#7) uses **Playwright for Java** with Chromium to
 
 ### 3. Email goes out from the app, not in from LinkedIn
 The app never reads LinkedIn's emails. Email works the other way round: the app **sends** notification emails about new openings, built from **its own database**. That means postings found by the browser search above, and later by any other source. This is a separate feature, tracked as its own issue. Points it needs to settle:
-- **Trigger:** after each poll that finds new postings, or as a digest every N minutes or hours.
+- **Trigger, as you chose:** a **digest on a schedule**. One email every N minutes or hours, configurable, listing everything new since the last digest. No email is sent when nothing is new.
 - **Content:** new postings since the last email (title, company, location, link), grouped by source.
 - **Sending:** SMTP through Spring Mail, with credentials only in environment variables. Only to recipients you configure.
 - **Tracking:** what has already been emailed, so nothing is sent twice. Either a `notified_at` column on `job_posting` or a small log table.
