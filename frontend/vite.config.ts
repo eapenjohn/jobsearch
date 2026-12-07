@@ -11,7 +11,15 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       // Every /api/* request from the browser goes to the backend, so the app can use relative URLs.
-      '/api': { target: backendUrl, changeOrigin: true },
+      '/api': {
+        target: backendUrl,
+        changeOrigin: true,
+        // Through the proxy the request is same-origin. Drop the browser's Origin header (sent on
+        // POST/PATCH/DELETE), otherwise the backend sees Origin :5173 vs Host :8080 and applies CORS.
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'));
+        },
+      },
     },
   },
   test: {

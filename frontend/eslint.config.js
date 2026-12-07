@@ -21,6 +21,20 @@ export default tseslint.config(
     },
   },
   {
+    // Components go through src/api (client + hooks); only that folder may call fetch.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/api/**', 'src/**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'fetch',
+          message: 'Use the API client and hooks in src/api instead of calling fetch directly.',
+        },
+      ],
+    },
+  },
+  {
     files: ['vite.config.ts', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
   },
