@@ -50,3 +50,6 @@ data/
 # Local settings overrides (personal LinkedIn searches etc.)
 **/config/linkedin.yml
 **/config/application.yml
+
+# run-app skill state (PIDs, logs, screenshots)
+.run/

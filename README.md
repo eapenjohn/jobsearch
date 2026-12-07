@@ -27,6 +27,17 @@ The app is being built issue by issue, so not every step below works yet. This t
 
 ---
 
+## Quick start
+With JDK 17+ and Node 22.22+ installed:
+
+```bash
+node .claude/skills/run-app/run.mjs start   # build, start backend (dev) + frontend, wait until both answer
+node .claude/skills/run-app/run.mjs check   # end-to-end check: health, UI, /api proxy, demo source, polling, postings
+node .claude/skills/run-app/run.mjs stop
+```
+
+Open http://localhost:5173. In Claude Code, the `run-app` skill does the same ("run the app end to end"). The sections below explain each part and every setting.
+
 ## 1. Prerequisites
 | Tool | Version | Check with |
 |---|---|---|
