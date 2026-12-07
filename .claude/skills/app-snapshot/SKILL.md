@@ -41,6 +41,25 @@ node .claude/skills/app-snapshot/snapshot.mjs <baseUrl> <path1> [path2 ...] [--v
 - For backend-only pages, use `--viewports=desktop --themes=light`.
 - The last line printed is `OUTPUT_DIR=<dir>`. Console errors are printed for each page.
 - For pages behind a login, set `SNAPSHOT_STORAGE_STATE` to a Playwright storage-state JSON file.
+- **Git Bash on Windows** rewrites arguments that start with `/` into file paths. Prefix the command with `MSYS_NO_PATHCONV=1`.
+
+### Database changes: H2 console snapshots
+The H2 login page proves nothing about a change. Log in and capture query results instead. The app must be running in the `dev` profile.
+```
+node .claude/skills/app-snapshot/h2-snapshot.mjs http://localhost:8080 "jdbc:h2:file:./data/jobsearch;AUTO_SERVER=TRUE" <outDir> \
+  'flyway-history::SELECT "installed_rank", "version", "description", "script", "success" FROM "flyway_schema_history"' \
+  "columns::SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE, IS_NULLABLE, COLUMN_DEFAULT FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='PUBLIC' AND TABLE_NAME <> 'flyway_schema_history' ORDER BY TABLE_NAME, ORDINAL_POSITION"
+```
+- Each `label::SQL` argument saves `h2-<label>.png`. Pick queries that show the change: new migration rows, new columns or constraints, or sample data the feature wrote.
+- `h2-schema.png` (the table list) is also saved. Drop it if the query images already show the tables.
+- Use `--out=<dir>` with the same folder for `snapshot.mjs`, so one `publish.mjs` run covers everything.
+
+## Privacy check before publishing
+Images go to a **public** repo. Before publishing, make sure no screenshot shows:
+- local user paths, such as `C:/Users/<name>/…`. Run the app from a neutral working directory with the default relative `./data` path.
+- secrets or tokens
+- real personal data
+Re-capture if any do.
 
 ## 4. Review
 Open every image with the Read tool. Look for layout breaks, overflow, missing data, error pages and console errors. Never say a page looks right without having viewed its image.
