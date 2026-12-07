@@ -11,10 +11,12 @@
 //   seed      create the demo source (FAKE) and a search query, idempotently (dev profile)
 //   check     end-to-end check: health, frontend, /api proxy, poll the demo source, stored postings, UI screenshots
 //   logs      print the last lines of both logs (--lines=40)
+//   clear-demo  delete demo (FAKE) sources, searches and postings via the dev API (the backend backs up first)
 //
 // Options
 //   --backend-port=8080   --frontend-port=5173   --profile=dev (use --profile= for none)
 //   --skip-build          --data-dir=<dir> (default backend/app/data)   --lines=40
+//   --no-seed             (check) don't create the demo source; skip the poll and postings steps
 //
 // State (PIDs, logs, screenshots) is kept in <repo>/.run/, which is git-ignored.
 import { spawn, spawnSync } from 'node:child_process';
@@ -280,8 +282,14 @@ async function check() {
   step(proxied.status === 404 && proxied.type.includes('json'), 'frontend /api proxy reaches the backend',
     `proxy not reaching the backend (got ${proxied.status} ${proxied.type})`);
 
-  const sourceId = await seed();
-  if (step(sourceId != null, 'demo source ready', 'demo source missing')) {
+  // --no-seed: check without creating demo data (e.g. right after clear-demo); skips the poll and postings steps.
+  if (opt('no-seed', false) === true) {
+    const jobs = await http(`${backendUrl}/api/jobs?size=1`);
+    step(jobs.status === 200, `GET /api/jobs answers: ${jobs.json?.total} postings (demo source not seeded: --no-seed)`,
+      `GET /api/jobs failed: ${jobs.status}`);
+  }
+  const sourceId = opt('no-seed', false) === true ? null : await seed();
+  if (sourceId != null && step(true, 'demo source ready', '')) {
     const poll = await http(`${frontendUrl}/api/sources/${sourceId}/poll`, { method: 'POST', timeout: 60_000 });
     step(poll.status === 200 && poll.json?.queries >= 1,
       `poll through the UI proxy: ${poll.json?.queries} queries, fetched ${poll.json?.fetched}, new ${poll.json?.saved}`,
@@ -307,6 +315,24 @@ async function check() {
   if (!pass) process.exitCode = 1;
 }
 
+/** Deletes demo (FAKE) sources with their searches and postings through the dev-only API; the backend backs up first. */
+async function clearDemo() {
+  log('Clearing demo data...');
+  if (!(await backendUp())) { bad('backend is not running; start it first (dev profile)'); process.exitCode = 1; return; }
+  const res = await http(`${backendUrl}/api/dev/demo-data`, { method: 'DELETE', timeout: 60_000 });
+  if (res.status === 404) {
+    bad('DELETE /api/dev/demo-data not found: the backend must run in the dev profile and include #51');
+    process.exitCode = 1;
+    return;
+  }
+  if (res.status !== 200) { bad(`clearing failed: HTTP ${res.status} ${res.text.slice(0, 160)}`); process.exitCode = 1; return; }
+  const r = res.json;
+  if (r.sources === 0) { ok('no demo data found; nothing deleted'); return; }
+  ok(`deleted ${r.sources} demo source(s), ${r.queries} search(es), ${r.postings} posting(s)`);
+  if (r.backupFile) ok(`backup taken first: <data-dir>/${r.backupFile} (default data dir: backend/app/data)`);
+  log('Tip: "check" re-creates the demo source; use "check --no-seed" to keep the database clean.');
+}
+
 function logs() {
   const n = Number(opt('lines', 40));
   for (const name of ['backend', 'frontend']) {
@@ -316,7 +342,7 @@ function logs() {
   }
 }
 
-const commands = { start, stop, status, seed: async () => { await seed(); }, check, logs,
+const commands = { start, stop, status, seed: async () => { await seed(); }, check, logs, 'clear-demo': clearDemo,
   restart: async () => { await stop(); await start(); } };
 if (!commands[command]) {
   console.error(`Unknown command "${command}". Use: ${Object.keys(commands).join(', ')}`);
