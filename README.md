@@ -77,7 +77,7 @@ The LinkedIn searches and how often they run live in their own file, imported by
 jobsearch:
   sources:
     linkedin:
-      enabled: false                # turn on after the one-time login (step 5)
+      enabled: false                # turn on once the browser profile is signed in (section 6)
       poll-interval: PT10M          # how often every search runs; minimum PT5M
       pause-between-searches: PT5S  # searches never run in parallel
       max-searches: 10
@@ -198,14 +198,14 @@ This needs #33–#36 and #7. The steps will be (steps 1 and 2 are detailed in [b
    ```bash
    cd backend && ./mvnw -pl service exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"
    ```
-2. **Sign in once, by hand,** in the window that opens. Your password is never stored; the session is kept in `<data-dir>/browser/linkedin`.
+2. **Provide an already signed-in browser profile.** The app never signs in: sign the profile folder in yourself, by hand, in a window Playwright opens on it (with the app stopped). The session is kept in `<data-dir>/browser/linkedin`.
 
    ```bash
-   ./mvnw -pl app spring-boot:run -Dspring-boot.run.arguments=--linkedin-login
+   cd backend && ./mvnw -pl service exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="open --user-data-dir=app/data/browser/linkedin https://www.linkedin.com/"
    ```
 3. **Add your searches** to `config/linkedin.yml` (step 2) and set `enabled: true`.
 4. **Start the backend and frontend** (steps 3 and 4). Each search runs every `poll-interval`, and new openings appear under **New openings**.
-5. **If LinkedIn shows a login page or CAPTCHA,** the LinkedIn source pauses. Run step 2 again, then resume it on the **Sources** page.
+5. **If the session is signed out or LinkedIn shows a CAPTCHA,** the LinkedIn source pauses. Sign the profile in again as in step 2, then resume the source on the **Sources** page. If searches keep finding no job cards, the source shows a warning and keeps polling: LinkedIn has probably changed its page.
 
 ## 7. Tests
 ```bash

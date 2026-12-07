@@ -9,7 +9,7 @@
 jobsearch:
   sources:
     linkedin:
-      # Turn on after signing in once with the linkedin-login command (#33).
+      # Turn on once the browser profile below is signed in to LinkedIn (the app never signs in).
       enabled: false
 
       # How often every search below is run. Minimum PT5M; anything lower is raised to PT5M.
@@ -32,13 +32,13 @@ jobsearch:
       #   - name: remote-backend
       #     url: https://www.linkedin.com/jobs/search/?keywords=backend%20engineer&f_WT=2&sortBy=DD
 
-      # The Chromium browser that runs the searches (#33). Install it once, then sign in with
-      # linkedin-login; see backend/README.md.
+      # The Chromium browser that runs the searches. Install it once and sign the profile in
+      # yourself, outside the app; see backend/README.md.
       browser:
-        # Persistent browser profile. It holds your LinkedIn session cookies: keep it in the
+        # Already signed-in browser profile. It holds your LinkedIn session cookies: keep it in the
         # git-ignored data folder and never share, commit or publish it.
         profile-dir: ${jobsearch.data-dir}/browser/linkedin
-        # Polls run without a window. linkedin-login always opens a visible one.
+        # Polls run without a window.
         headless: true
         # Timeout for each page load.
         navigation-timeout: PT30S

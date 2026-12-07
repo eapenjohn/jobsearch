@@ -68,35 +68,31 @@ Run from `backend/`, after `./mvnw install -DskipTests`:
 
 This downloads the Chromium build that matches the pinned Playwright version into Playwright's cache (`%LOCALAPPDATA%\ms-playwright` on Windows, `~/.cache/ms-playwright` on Linux, `~/Library/Caches/ms-playwright` on macOS). Run it again after upgrading Playwright. The app never downloads a browser on its own. Without one it still starts, and only the LinkedIn browser fails, with a message that names this command.
 
-### 2. Sign in once with `linkedin-login`
+### 2. Provide an already signed-in profile
+The app **never signs in to LinkedIn**. It has no login command and never opens a login page, enters, stores or sees credentials. It only uses a browser profile folder (`profile-dir`) that is **already signed in**.
+
+You sign that profile in yourself, outside the app, with Playwright's own browser. With the app stopped (a profile can only be open in one browser at a time), run from `backend/`:
+
 ```bash
-./mvnw -pl app spring-boot:run -Dspring-boot.run.arguments=--linkedin-login
-# or, with the packaged jar:
-java -jar app/target/jobsearch-app-0.1.0-SNAPSHOT.jar --linkedin-login
+./mvnw -pl service exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="open --user-data-dir=app/data/browser/linkedin https://www.linkedin.com/"
 ```
 
-- A **visible** Chromium window opens at the LinkedIn login page, using the app's browser profile.
-- Sign in there by hand, including any two-step check. The app never asks for, sees or stores your password.
-- Once a LinkedIn page such as your feed opens, the window closes and the command exits with code `0`. If you close the window first, or don't sign in within 10 minutes (`login-timeout`), it exits with code `1`.
-- It starts no web server and no polling, so it can run next to a running app. Stop the app first, though, if it's already using the browser (polling), because a profile can only be open in one browser at a time.
-- Run it again whenever LinkedIn signs you out.
-
-Later polls open the same profile headless, so they reuse the session.
+- Sign in to LinkedIn in that window by hand, then close it. The session cookies stay in the folder.
+- The folder must match `profile-dir`. The default is `<data-dir>/browser/linkedin`, which is `app/data/browser/linkedin` when the app runs from `backend/app`.
+- Polls then open the same profile headless and reuse the session.
+- If LinkedIn signs the session out, the LinkedIn source pauses as `NEEDS_LOGIN`. Sign in again the same way, then resume the source on the **Sources** page.
 
 ### Settings (`app/src/main/resources/linkedin.yml`, under `jobsearch.sources.linkedin.browser`)
 | Setting | Default | What it does |
 |---|---|---|
-| `profile-dir` | `${jobsearch.data-dir}/browser/linkedin` | Persistent browser profile |
-| `headless` | `true` | Polls run without a window. `linkedin-login` is always visible. |
+| `profile-dir` | `${jobsearch.data-dir}/browser/linkedin` | The already signed-in browser profile |
+| `headless` | `true` | Polls run without a window |
 | `navigation-timeout` | `PT30S` | Timeout for each page load |
-| `login-url` | `https://www.linkedin.com/login` | Page `linkedin-login` opens |
-| `login-success-url` | LinkedIn feed, jobs, network or profile pages (regex) | When `linkedin-login` treats the sign-in as done |
-| `login-timeout` | `PT10M` | How long `linkedin-login` waits |
 
 > 🔒 **The profile folder holds your LinkedIn session cookies.** Anyone with a copy can use your LinkedIn account. It sits under the git-ignored data folder: never commit, share, upload or screenshot it. To sign out completely, stop the app and delete the folder.
 
 ### Tests
-`LinkedInBrowserTest` drives a real headless Chromium against local `file://` pages only, never linkedin.com and with no network. It is skipped, not failed, when the browser isn't installed. The real LinkedIn sign-in can only be checked by hand, with step 2.
+`LinkedInBrowserTest` and `BrowserPageLoaderTest` drive a real headless Chromium against local pages and anonymised fixtures only, never linkedin.com and with no network. They are skipped, not failed, when the browser isn't installed.
 
 ## Database
 The app stores its data in a **local H2 database file**, so it survives restarts. **Flyway** manages the schema.

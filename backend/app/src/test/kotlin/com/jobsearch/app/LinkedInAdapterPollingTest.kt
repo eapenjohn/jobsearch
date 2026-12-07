@@ -9,6 +9,7 @@ import com.jobsearch.repository.entity.SourceStatus
 import com.jobsearch.repository.entity.SourceType
 import com.jobsearch.service.polling.JobPollingService
 import com.jobsearch.service.polling.SourceNotPollableException
+import com.jobsearch.service.source.linkedin.LinkedInJobSourceAdapter
 import com.jobsearch.service.source.linkedin.LinkedInPageLoader
 import com.jobsearch.service.source.linkedin.LoadedPage
 import com.jobsearch.service.source.linkedin.Sleeper
@@ -69,7 +70,8 @@ class LinkedInAdapterPollingTest {
 
     @BeforeEach
     fun setUp() {
-        clock.set(Instant.parse("2026-12-07T12:00:00Z"))
+        // A new day per test: the adapter bean (shared by the tests) remembers its last page load.
+        clock.set(Instant.parse("2026-12-07T12:00:00Z").plus(Duration.ofDays(testIndex++)))
         loader.requested.clear()
         loader.next = { page("results-guest.html", it) }
         sleeper.sleeps.clear()
@@ -124,10 +126,10 @@ class LinkedInAdapterPollingTest {
         val summary = polling.pollSource(linkedIn.id!!)
 
         assertEquals(1, summary.failedQueries)
-        assertTrue(summary.queries.single().error!!.contains("--linkedin-login"))
+        assertTrue(summary.queries.single().error!!.contains("no longer signed in"))
         val paused = sources.findById(linkedIn.id!!).get()
         assertEquals(SourceStatus.NEEDS_LOGIN, paused.status)
-        assertTrue(paused.statusReason!!.contains("sign-in page"))
+        assertTrue(paused.statusReason!!.contains("The app doesn't sign in"))
 
         clock.advance(Duration.ofHours(1))
         assertTrue(polling.pollDue()!!.queries.none { it.sourceId == linkedIn.id }, "a paused source is not polled")
@@ -167,7 +169,43 @@ class LinkedInAdapterPollingTest {
         assertEquals(listOf(Duration.ofSeconds(5)), sleeper.sleeps, "one pause between the two searches (default PT5S)")
     }
 
+    @Test
+    fun `a skipped poll does not push the next real load further out`() {
+        polling.pollSource(linkedIn.id!!)
+        clock.advance(Duration.ofMinutes(4))
+        polling.pollSource(linkedIn.id!!) // skipped by the 5-minute floor, but the poller still records it as polled
+
+        clock.advance(Duration.ofMinutes(1))
+        polling.pollSource(linkedIn.id!!)
+
+        assertEquals(2, loader.requested.size, "loaded again 5 minutes after the first load, not after the skipped poll")
+    }
+
+    @Test
+    fun `a search that keeps finding no job cards shows a warning on the source until a page is recognised again`() {
+        loader.next = { page("unrecognised.html", it) }
+
+        repeat(UNKNOWN_POLLS - 1) {
+            polling.pollSource(linkedIn.id!!)
+            clock.advance(Duration.ofMinutes(5))
+        }
+        assertEquals(null, sources.findById(linkedIn.id!!).get().statusReason, "no warning before the threshold")
+
+        polling.pollSource(linkedIn.id!!)
+        val warned = sources.findById(linkedIn.id!!).get()
+        assertEquals(SourceStatus.ACTIVE, warned.status, "still polled")
+        assertEquals(LinkedInJobSourceAdapter.UNKNOWN_WARNING, warned.statusReason)
+
+        clock.advance(Duration.ofMinutes(5))
+        loader.next = { page("results-guest.html", it) }
+        polling.pollSource(linkedIn.id!!)
+        assertEquals(null, sources.findById(linkedIn.id!!).get().statusReason, "cleared once cards are found again")
+    }
+
     companion object {
+        private var testIndex = 0L
+        private const val UNKNOWN_POLLS = LinkedInJobSourceAdapter.UNKNOWN_THRESHOLD
+
         /** Fixtures live with the parser tests in the service module (tests run from backend/app). */
         fun page(name: String, url: String) =
             LoadedPage(Files.readString(Path.of("../service/src/test/resources/linkedin", name)), url)

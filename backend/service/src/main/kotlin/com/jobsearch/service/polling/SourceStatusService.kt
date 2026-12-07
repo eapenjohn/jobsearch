@@ -39,6 +39,28 @@ class SourceStatusService(
         return source
     }
 
+    /**
+     * Shows a [warning] on an ACTIVE source without pausing it (its `statusReason`, which the Sources page displays),
+     * for problems that need your attention but shouldn't stop polling, such as a parser that keeps finding no jobs.
+     * Does nothing on a paused source, whose reason says why it was paused.
+     */
+    @Transactional
+    fun warn(sourceId: Long, warning: String) {
+        val source = load(sourceId)
+        if (source.status != SourceStatus.ACTIVE || source.statusReason == warning) return
+        source.statusReason = warning
+        source.statusChangedAt = clock.instant()
+    }
+
+    /** Removes a warning set by [warn] from an ACTIVE source. Does nothing on a paused source. */
+    @Transactional
+    fun clearWarning(sourceId: Long) {
+        val source = load(sourceId)
+        if (source.status != SourceStatus.ACTIVE || source.statusReason == null) return
+        source.statusReason = null
+        source.statusChangedAt = clock.instant()
+    }
+
     /** Makes the source ACTIVE again, so the poller picks it up on its next tick. Returns the updated source. */
     @Transactional
     fun resume(sourceId: Long): JobSource {

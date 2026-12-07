@@ -36,7 +36,9 @@ object LinkedInResultsParser {
     internal object Selectors {
         /** Elements that identify one job card by id. */
         const val CARD_ID_ATTRIBUTES = "[data-job-id], [data-occludable-job-id], [data-entity-urn*=jobPosting]"
-        const val JOB_LINK = "a[href*=/jobs/view/]"
+        const val JOB_LINK = "a[href*='/jobs/view/']"
+        /** Scrollable containers of the result list, in the signed-in layout; the loader scrolls the first one. */
+        const val RESULTS_LIST = ".jobs-search-results-list, .scaffold-layout__list, [class*=jobs-search-results-list], main"
         val TITLE = listOf(".base-search-card__title", "[class*=job-card-list__title]", ".job-card-container__link strong", "[class*=title] strong", "h3")
         val COMPANY = listOf(".base-search-card__subtitle", "[class*=primary-description]", ".artdeco-entity-lockup__subtitle", "[class*=company-name]", "h4")
         val LOCATION = listOf(".job-search-card__location", "[class*=metadata-item]", ".artdeco-entity-lockup__caption", "[class*=location]")

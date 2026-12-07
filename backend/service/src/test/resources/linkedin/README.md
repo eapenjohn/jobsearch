@@ -10,6 +10,8 @@ names, profile links, tracking ids or cookies. Job ids, titles and companies are
 | `no-results.html` | a search with no matches |
 | `login-wall.html` | the sign-in page / auth wall |
 | `checkpoint.html` | a security check with a CAPTCHA frame |
+| `results-lazy.html` | signed-in virtualised list: 25 cards, filled by a script only once scrolled into view |
+| `unrecognised.html` | a loaded page with no job cards and no known banner (a layout change) |
 
 When LinkedIn changes its markup: save a real results page from your own signed-in browser, **remove all
 personal data**, add it here, and update `LinkedInResultsParser.Selectors` until the tests pass.

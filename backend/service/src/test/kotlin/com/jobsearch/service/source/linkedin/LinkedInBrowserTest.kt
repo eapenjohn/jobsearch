@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
-import java.time.Clock
 import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -27,19 +26,8 @@ class LinkedInBrowserTest {
         return file.toUri().toString()
     }
 
-    private fun browser(
-        loginUrl: String = "about:blank",
-        loginTimeout: Duration = Duration.ofSeconds(20),
-    ) = LinkedInBrowser(
-        LinkedInBrowserProperties(
-            profileDir = profile,
-            headless = true,
-            navigationTimeout = Duration.ofSeconds(10),
-            loginUrl = loginUrl,
-            loginSuccessUrl = ".*/home\\.html",
-            loginTimeout = loginTimeout,
-        ),
-        Clock.systemUTC(),
+    private fun browser() = LinkedInBrowser(
+        LinkedInBrowserProperties(profileDir = profile, headless = true, navigationTimeout = Duration.ofSeconds(10)),
     )
 
     @Test
@@ -74,40 +62,19 @@ class LinkedInBrowserTest {
     }
 
     @Test
-    fun `login waits for the sign-in and a later headless withPage on the same profile is still signed in`() {
-        val home = page("home.html", "<p>signed in</p>")
-        // Stands in for the LinkedIn login page: "signs in" (stores a session marker) and then redirects home.
-        val login = page(
-            "login.html",
-            "<script>setTimeout(() => { localStorage.setItem('session', 'signed-in'); location.href = 'home.html'; }, 300)</script>",
-        )
+    fun `cookies saved in the profile are reused by the next call, as the signed-in session is`() {
+        val url = page("site.html", "<p>site</p>")
 
-        assertEquals(LoginOutcome.SIGNED_IN, browser(loginUrl = login).login(headless = true))
-
-        val session = browser().withPage { page ->
-            page.navigate(home)
-            page.evaluate("localStorage.getItem('session')")
+        browser().withPage { page ->
+            page.navigate(url)
+            page.context().addCookies(listOf(
+                com.microsoft.playwright.options.Cookie("li_at", "session-value").setDomain("example.test").setPath("/")
+                    .setExpires((System.currentTimeMillis() / 1000 + 3600).toDouble()),
+            ))
         }
-        assertEquals("signed-in", session)
-    }
+        val names = browser().withPage { page -> page.context().cookies().map { it.name } }
 
-    @Test
-    fun `login gives up after the login timeout when nobody signs in`() {
-        val login = page("login.html", "<p>waiting for you</p>")
-
-        val outcome = browser(loginUrl = login, loginTimeout = Duration.ofSeconds(1)).login(headless = true)
-
-        assertEquals(LoginOutcome.TIMED_OUT, outcome)
-    }
-
-    @Test
-    fun `login ends when the window is closed before signing in`() {
-        val login = page("login.html", "<p>waiting for you</p>")
-
-        // Closing the only tab is what happens when you close the login window.
-        val outcome = browser(loginUrl = login).login(headless = true) { page -> page.close() }
-
-        assertEquals(LoginOutcome.WINDOW_CLOSED, outcome)
+        assertTrue("li_at" in names, "a persistent cookie survives closing the browser")
     }
 
     companion object {
