@@ -24,9 +24,11 @@ Playwright is pinned in this folder's `package.json`. `node_modules/` is git-ign
 - Start the app in the background. Stop it when you're done.
 
 ## 2. Choose the pages
-**Every PR must include screenshots of the running frontend UI**, with the backend running so the pages show real data, even for backend-only, docs or tooling changes.
+**Snapshots are needed only for PRs that change the app's code.** That means production source, migrations, app config, or app build and dependency files; see `/issue` step 3d for the exact paths. PRs that only touch docs, skills or tooling (`.claude/**`), tests or CI need no snapshots. Their PR says "None: no app code changed".
+
+When the PR does change app code, capture the running frontend UI, with the backend running so the pages show real data:
 - If the change affects UI pages, capture them at both viewports and both themes.
-- If it doesn't, capture `/`, `/applied` and `/sources` at desktop in light at minimum, and say in the PR that the UI is unchanged.
+- If it doesn't (backend logic, migrations, config), capture `/`, `/applied` and `/sources` at desktop in light at minimum, and say in the PR that the UI is unchanged.
 
 The rows below are **extra** evidence to capture alongside the UI shots, never instead of them:
 

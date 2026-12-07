@@ -51,7 +51,7 @@ This skill orchestrates. The per-issue work is the `/issue` workflow in `.claude
      - the `gh` token can create PRs and issues but **can't merge**
   6. the rules:
      - **never merge** PRs, and **never** push to `main`. Every change goes through its PR, and the user approves merges.
-     - every PR **must include UI snapshots**: run the backend (`dev` profile) and the frontend on the assigned ports, then capture the frontend pages as `/issue` step 3d says
+     - **UI snapshots only when the PR changes app code**, using the path rules in `/issue` step 3d. When needed, run the backend (`dev` profile) and the frontend on the assigned ports and capture the frontend pages. Otherwise the PR says "None: no app code changed".
      - tests, H2 and API images are only extra evidence
      - **stop the app processes you started** before finishing
      - if the issue is ambiguous or needs a product decision, **stop and report the question** instead of guessing, because you can't ask the user

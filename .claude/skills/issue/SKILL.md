@@ -57,15 +57,25 @@ For each number, run `gh issue view <n> --json number,title,body,labels,mileston
 ### d. Verify
 - **Backend:** `cd backend && ./mvnw verify`
 - **Frontend:** `cd frontend && npm run lint && npm run typecheck && npm test && npm run build`
-- **UI snapshots (required in every PR, no exceptions):** use the `app-snapshot` skill.
-  - Run the backend in the `dev` profile **and the frontend**.
-  - Capture the **frontend UI**:
-    - the pages affected by the change, at both viewports and both themes
-    - if no page changed (backend-only, docs or tooling), the main pages `/`, `/applied` and `/sources`, at desktop in light at minimum, and say so in the PR
-  - **Optionally** add extra evidence: the API's JSON, H2 query results or a test report. These add to the UI shots and never replace them.
-  - Review every image, including the privacy check.
-  - Publish with `publish.mjs <OUTPUT_DIR> issue-<n>-<short-kebab-title>` and keep the printed `## Snapshots` block for the PR body.
-  - Stop the app processes you started.
+- **UI snapshots: only when the PR changes the app's code.**
+  - First list the changed files: `git diff --name-only main...HEAD` (or against the PR's base branch).
+  - **Snapshots are required** when any change affects how the running app behaves or looks:
+    - production source: `backend/*/src/main/**` and `frontend/src/**`, but not `*.test.*` or `frontend/src/test/**`
+    - database migrations: `backend/**/db/migration/**`
+    - app configuration: `backend/app/src/main/resources/**` (`application*.yml`, `linkedin.yml`), `frontend/vite.config.ts`, `frontend/index.html`, `frontend/public/**`
+    - build and dependency changes to the app: `backend/**/pom.xml`, `frontend/package.json`, `frontend/package-lock.json`
+  - **No snapshots** for anything else: docs (`*.md`, `docs/**`), Claude Code skills and tooling (`.claude/**`), tests only, `.gitignore` and `.gitattributes`, CI config.
+    - Don't run the app for these.
+    - Write `## Snapshots` followed by "None: no app code changed (only <docs/skills/tests/…>)" in the PR.
+  - **When snapshots are required,** use the `app-snapshot` skill:
+    - Run the backend in the `dev` profile **and the frontend**.
+    - Capture the **frontend UI**:
+      - the pages affected by the change, at both viewports and both themes
+      - if the code changes no page (backend logic, migrations, config), the main pages `/`, `/applied` and `/sources`, at desktop in light at minimum, and say so in the PR
+    - **Optionally** add extra evidence: the API's JSON, H2 query results or a test report. These add to the UI shots and never replace them.
+    - Review every image, including the privacy check.
+    - Publish with `publish.mjs <OUTPUT_DIR> issue-<n>-<short-kebab-title>` and keep the printed `## Snapshots` block for the PR body.
+    - Stop the app processes you started.
 - Check each acceptance criterion against the actual result. Report failures as they are.
 
 ### e. Commit, push, open the PR
@@ -76,7 +86,7 @@ For each number, run `gh issue view <n> --json number,title,body,labels,mileston
   - a summary of the change
   - the acceptance criteria as a checklist, with each item ticked or explained
   - how it was tested
-  - the `## Snapshots` block from `publish.mjs`, with embedded images
+  - `## Snapshots`: the block from `publish.mjs` with embedded images when app code changed, otherwise "None: no app code changed (…)"
   - follow-ups
   - the PR attribution line from the session instructions
   - for a stacked PR, the line "Stacked on #<pr> — merge that first."
