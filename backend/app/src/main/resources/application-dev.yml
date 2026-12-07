@@ -1,0 +1,6 @@
+# Local development profile: activate with --spring.profiles.active=dev
+spring:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console

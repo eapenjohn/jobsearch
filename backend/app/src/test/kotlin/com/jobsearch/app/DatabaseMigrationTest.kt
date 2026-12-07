@@ -1,0 +1,83 @@
+package com.jobsearch.app
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.transaction.annotation.Transactional
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
+class DatabaseMigrationTest {
+
+    @Autowired
+    private lateinit var jdbc: JdbcTemplate
+
+    @Test
+    fun `flyway applies V1 successfully`() {
+        val applied = jdbc.queryForList(
+            "SELECT \"version\" FROM \"flyway_schema_history\" WHERE \"success\" = TRUE",
+            String::class.java,
+        )
+        assertTrue("1" in applied, "V1 should be applied, got $applied")
+    }
+
+    @Test
+    fun `tables from V1 exist`() {
+        val tables = jdbc.queryForList(
+            "SELECT LOWER(TABLE_NAME) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'PUBLIC'",
+            String::class.java,
+        )
+        listOf("job_source", "search_query", "job_posting").forEach {
+            assertTrue(it in tables, "missing table $it in $tables")
+        }
+    }
+
+    @Test
+    fun `job_posting has indexes on discovered_at, posted_at and applied`() {
+        val indexes = jdbc.queryForList(
+            "SELECT LOWER(INDEX_NAME) FROM INFORMATION_SCHEMA.INDEXES WHERE LOWER(TABLE_NAME) = 'job_posting'",
+            String::class.java,
+        )
+        listOf("ix_job_posting_discovered_at", "ix_job_posting_posted_at", "ix_job_posting_applied").forEach {
+            assertTrue(it in indexes, "missing index $it in $indexes")
+        }
+    }
+
+    @Test
+    fun `same external id from the same source is rejected`() {
+        val sourceId = insertSource("LinkedIn test")
+        insertPosting(sourceId, "ext-1")
+
+        assertThrows<DataIntegrityViolationException> { insertPosting(sourceId, "ext-1") }
+    }
+
+    @Test
+    fun `same external id from different sources is allowed`() {
+        insertPosting(insertSource("Source A"), "ext-1")
+        insertPosting(insertSource("Source B"), "ext-1")
+
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM job_posting", Int::class.java))
+    }
+
+    private fun insertSource(name: String): Long {
+        jdbc.update("INSERT INTO job_source (name, type) VALUES (?, 'LINKEDIN')", name)
+        return jdbc.queryForObject("SELECT id FROM job_source WHERE name = ?", Long::class.java, name)!!
+    }
+
+    private fun insertPosting(sourceId: Long, externalId: String) {
+        jdbc.update(
+            """
+            INSERT INTO job_posting (source_id, external_id, title, url, discovered_at)
+            VALUES (?, ?, 'Kotlin Developer', 'https://example.com/job', CURRENT_TIMESTAMP)
+            """.trimIndent(),
+            sourceId, externalId,
+        )
+    }
+}

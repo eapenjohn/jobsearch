@@ -14,8 +14,16 @@
     <name>jobsearch-repository</name>
     <description>JPA entities and Spring Data repositories. Depends on no internal module.</description>
 
-    <!-- spring-boot-starter-data-jpa and H2 are added in #2/#3 -->
     <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!-- Migrations live in src/main/resources/db/migration -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

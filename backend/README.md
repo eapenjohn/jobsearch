@@ -52,3 +52,31 @@ The app listens on **http://localhost:8080**. To check that it's running:
 ```bash
 curl http://localhost:8080/actuator/health   # {"status":"UP",...}
 ```
+
+## Database
+The app stores its data in a **local H2 database file**, so it survives restarts. **Flyway** manages the schema.
+
+| Setting | Value |
+|---|---|
+| Location | `<working dir>/data/jobsearch.mv.db`. That's `backend/app/data/` when you use `spring-boot:run`. Override it with the `JOBSEARCH_DATA_DIR` environment variable. |
+| JDBC URL | `jdbc:h2:file:./data/jobsearch;AUTO_SERVER=TRUE` |
+| Credentials | user `sa`, empty password |
+| Migrations | `repository/src/main/resources/db/migration` (`V<n>__<description>.sql`) |
+
+`data/` is git-ignored. Hibernate runs with `ddl-auto=validate`, so every schema change must go in a new migration. Never edit a migration that has already been applied.
+
+### H2 console (dev only)
+Run with the `dev` profile:
+
+```bash
+./mvnw -pl app spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Then open **http://localhost:8080/h2-console** and connect with the JDBC URL and credentials above. The console is off in every other profile.
+
+### Reset or back up
+- **Back up:** stop the app, then copy the `data/` folder.
+- **Reset:** stop the app, then delete the `data/` folder. Flyway recreates the schema on the next start.
+
+### Tests
+Tests use the `test` profile (`app/src/test/resources/application-test.yml`). Each Spring context gets a fresh in-memory database (`jdbc:h2:mem:test-<uuid>`).
