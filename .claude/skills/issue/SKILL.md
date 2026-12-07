@@ -57,7 +57,14 @@ For each number, run `gh issue view <n> --json number,title,body,labels,mileston
 ### d. Verify
 - **Backend:** `cd backend && ./mvnw verify`
 - **Frontend:** `cd frontend && npm run lint && npm run typecheck && npm test && npm run build`
-- **UI changes:** use the `app-snapshot` skill and look at the screenshots.
+- **Snapshots (every PR):** use the `app-snapshot` skill:
+  - run the app
+  - capture the pages that show the change (the skill's table says which, for UI, API, database and build-only changes)
+  - review every image
+  - publish them with `publish.mjs <OUTPUT_DIR> issue-<n>-<short-kebab-title>`
+  - keep the printed `## Snapshots` block for the PR body
+  - stop the app afterwards
+  If the change can't be shown in a running app, say why under `## Snapshots` instead of leaving it out.
 - Check each acceptance criterion against the actual result. Report failures as they are.
 
 ### e. Commit, push, open the PR
@@ -68,6 +75,7 @@ For each number, run `gh issue view <n> --json number,title,body,labels,mileston
   - a summary of the change
   - the acceptance criteria as a checklist, with each item ticked or explained
   - how it was tested
+  - the `## Snapshots` block from `publish.mjs`, with embedded images
   - follow-ups
   - the PR attribution line from the session instructions
   - for a stacked PR, the line "Stacked on #<pr> — merge that first."
