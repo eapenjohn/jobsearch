@@ -4,3 +4,10 @@ spring:
     console:
       enabled: true
       path: /h2-console
+
+jobsearch:
+  sources:
+    # Demo source (SourceType FAKE); only available in the dev and test profiles.
+    fake:
+      jobs-per-bucket: 3
+      bucket: PT1M

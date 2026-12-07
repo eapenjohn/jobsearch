@@ -20,6 +20,12 @@ spring:
 jobsearch:
   # Where the H2 database files are stored. Override with JOBSEARCH_DATA_DIR.
   data-dir: ${JOBSEARCH_DATA_DIR:./data}
+  # Per-source settings live under jobsearch.sources.<type> (lower-case SourceType), bound by each
+  # adapter's @ConfigurationProperties. Secrets must come from environment variables, e.g.
+  #   sources:
+  #     example:
+  #       base-url: https://api.example.com
+  #       api-key: ${JOBSEARCH_EXAMPLE_API_KEY:}
 
 server:
   port: 8080
