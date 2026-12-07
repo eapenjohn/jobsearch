@@ -37,3 +37,6 @@ venv/
 # Logs / temp
 *.log
 tmp/
+
+# App snapshots (local review only)
+snapshots/
