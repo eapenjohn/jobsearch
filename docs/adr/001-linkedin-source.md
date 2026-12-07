@@ -65,8 +65,15 @@ The `LINKEDIN` source adapter (#7) uses **Playwright for Java** with Chromium to
 - **API:** an endpoint, part of #11, accepts a LinkedIn job URL plus title, company and location typed in by you. It extracts the job ID and saves the posting under the LinkedIn source with the same duplicate check. It doesn't fetch the page.
 - **When it helps:** while the automatic source is paused or not set up.
 
+### 3. Email goes out from the app, not in from LinkedIn
+The app never reads LinkedIn's emails. Email works the other way round: the app **sends** notification emails about new openings, built from **its own database**. That means postings found by the browser search above, and later by any other source. This is a separate feature, tracked as its own issue. Points it needs to settle:
+- **Trigger:** after each poll that finds new postings, or as a digest every N minutes or hours.
+- **Content:** new postings since the last email (title, company, location, link), grouped by source.
+- **Sending:** SMTP through Spring Mail, with credentials only in environment variables. Only to recipients you configure.
+- **Tracking:** what has already been emailed, so nothing is sent twice. Either a `notified_at` column on `job_posting` or a small log table.
+
 ### Rejected
-- **Job-alert emails:** you rejected this.
+- **Reading LinkedIn job-alert emails:** you rejected this. The app sends its own emails instead (section 3).
 - **Official API:** not available.
 - **Third-party API:** not adopted now because of cost. The adapter framework (#6) keeps it open as a separate `SourceType` (for example `LINKEDIN_API`) if browser polling proves unreliable.
 
