@@ -7,6 +7,7 @@ import com.jobsearch.service.InvalidRequestException
 import com.jobsearch.service.NotFoundException
 import com.jobsearch.service.polling.SourceNotFoundException
 import com.jobsearch.service.polling.SourceNotPollableException
+import com.jobsearch.service.source.linkedin.ManagedBySettingsException
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
@@ -79,6 +80,10 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(ConflictException::class)
     fun conflict(e: ConflictException) = error(HttpStatus.CONFLICT, e.code, e.message ?: "Conflict")
+
+    @ExceptionHandler(ManagedBySettingsException::class)
+    fun managedBySettings(e: ManagedBySettingsException) =
+        error(HttpStatus.CONFLICT, "MANAGED_BY_SETTINGS", "This ${e.type} source is ${e.message}; edit the settings file and restart")
 
     @ExceptionHandler(SourceNotPollableException::class)
     fun notPollable(e: SourceNotPollableException) = error(HttpStatus.CONFLICT, "SOURCE_NOT_POLLABLE", e.message ?: "Conflict")
