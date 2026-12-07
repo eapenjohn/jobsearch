@@ -24,7 +24,11 @@ Playwright is pinned in this folder's `package.json`. `node_modules/` is git-ign
 - Start the app in the background. Stop it when you're done.
 
 ## 2. Choose the pages
-Use the pages the user named. Otherwise capture the pages that show the change:
+**Every PR must include screenshots of the running frontend UI**, with the backend running so the pages show real data, even for backend-only, docs or tooling changes.
+- If the change affects UI pages, capture them at both viewports and both themes.
+- If it doesn't, capture `/`, `/applied` and `/sources` at desktop in light at minimum, and say in the PR that the UI is unchanged.
+
+The rows below are **extra** evidence to capture alongside the UI shots, never instead of them:
 
 | Change | Pages to capture |
 |---|---|
