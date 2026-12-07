@@ -95,6 +95,13 @@ jobsearch:
 
 Only the first results page of each search is read.
 
+**What happens at startup:** the settings are checked and copied into the database, so restarting is all it takes to apply a change.
+- A search `url` that isn't a `https://www.linkedin.com/jobs/search...` URL, or a missing, invalid (`[a-z0-9-]`, at most 100 characters) or duplicate `name`, stops startup with a message naming the entry, e.g. `jobsearch.sources.linkedin.searches[1] (name 'kotlin'): duplicate name`.
+- There is one **LinkedIn** source. Its `enabled` flag and poll interval come from the settings; a `poll-interval` below `PT5M` is raised to `PT5M` with a warning.
+- Each search becomes a query keyed by its `name`. A search you remove is **disabled, not deleted**, so the jobs it found keep their link. Searches beyond `max-searches` are ignored with a warning.
+- The log shows one line, e.g. `LinkedIn settings: enabled=true, interval=PT10M, 2 searches (1 new, 1 updated, 0 disabled)`.
+- The LinkedIn source and its queries are managed by this file, not through the API or the **Sources** page.
+
 **Keeping your own searches out of git:** put them in `config/linkedin.yml` in the folder you start the backend from (`backend/app/` with `spring-boot:run`). That file overrides the bundled one, and `config/linkedin.yml` is git-ignored. Environment variables work too:
 
 ```bash

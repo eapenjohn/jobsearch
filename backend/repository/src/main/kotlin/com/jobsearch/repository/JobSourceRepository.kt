@@ -9,5 +9,7 @@ interface JobSourceRepository : JpaRepository<JobSource, Long> {
 
     fun existsByName(name: String): Boolean
 
+    fun findByName(name: String): JobSource?
+
     fun findAllByType(type: SourceType): List<JobSource>
 }
