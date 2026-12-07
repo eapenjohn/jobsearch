@@ -10,4 +10,8 @@ interface SearchQueryRepository : JpaRepository<SearchQuery, Long> {
     fun findAllByEnabledTrueAndSourceEnabledTrue(): List<SearchQuery>
 
     fun findAllBySourceId(sourceId: Long): List<SearchQuery>
+
+    /** Enabled queries of one source, for a manual poll of that source. */
+    @EntityGraph(attributePaths = ["source"])
+    fun findAllBySourceIdAndEnabledTrue(sourceId: Long): List<SearchQuery>
 }

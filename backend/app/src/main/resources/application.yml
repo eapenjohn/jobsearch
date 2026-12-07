@@ -20,6 +20,9 @@ spring:
 jobsearch:
   # Where the H2 database files are stored. Override with JOBSEARCH_DATA_DIR.
   data-dir: ${JOBSEARCH_DATA_DIR:./data}
+  polling:
+    enabled: true   # background scheduler; each query is polled per its source's poll_interval_seconds
+    tick: PT15S     # how often the scheduler looks for due queries
   # Per-source settings live under jobsearch.sources.<type> (lower-case SourceType), bound by each
   # adapter's @ConfigurationProperties. Secrets must come from environment variables, e.g.
   #   sources:
