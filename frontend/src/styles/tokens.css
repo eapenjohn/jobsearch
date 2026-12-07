@@ -1,0 +1,111 @@
+/*
+ * Design tokens. Single source of truth for colors, type, spacing, radius and elevation
+ * (see .claude/skills/design/SKILL.md). Components use these variables only: no raw hex values.
+ */
+:root {
+  /* Neutral scale */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-500: #64748b;
+  --color-neutral-700: #334155;
+  --color-neutral-900: #0f172a;
+
+  /* Brand */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-subtle: #dbeafe;
+  --color-on-primary: #ffffff;
+
+  /* Semantic */
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+  --color-info: #0369a1;
+
+  /* Application status (badge text / background) */
+  --status-saved-fg: #475569;
+  --status-saved-bg: #f1f5f9;
+  --status-applied-fg: #1d4ed8;
+  --status-applied-bg: #dbeafe;
+  --status-interviewing-fg: #7c3aed;
+  --status-interviewing-bg: #ede9fe;
+  --status-offer-fg: #15803d;
+  --status-offer-bg: #dcfce7;
+  --status-rejected-fg: #b91c1c;
+  --status-rejected-bg: #fee2e2;
+
+  /* Roles used by components */
+  --color-bg: var(--color-neutral-50);
+  --color-surface: var(--color-neutral-0);
+  --color-border: var(--color-neutral-200);
+  --color-text: var(--color-neutral-900);
+  --color-text-muted: var(--color-neutral-500);
+  --color-focus: var(--color-primary);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 650;
+  --line-height-body: 1.5;
+  --line-height-heading: 1.25;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Radius and elevation */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.08);
+
+  /* Layout */
+  --content-max-width: 1100px;
+  --header-height: 56px;
+}
+
+/* Dark theme follows the OS. data-theme="light" on <html> forces light (for a future theme toggle). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #0b1120;
+    --color-surface: #111827;
+    --color-border: #1f2937;
+    --color-text: #e5e7eb;
+    --color-text-muted: #9ca3af;
+    --color-primary: #60a5fa;
+    --color-primary-hover: #93c5fd;
+    --color-primary-subtle: #172554;
+    --color-on-primary: #0b1120;
+    --color-focus: #93c5fd;
+
+    --status-saved-fg: #cbd5e1;
+    --status-saved-bg: #1e293b;
+    --status-applied-fg: #93c5fd;
+    --status-applied-bg: #172554;
+    --status-interviewing-fg: #c4b5fd;
+    --status-interviewing-bg: #2e1065;
+    --status-offer-fg: #86efac;
+    --status-offer-bg: #052e16;
+    --status-rejected-fg: #fca5a5;
+    --status-rejected-bg: #450a0a;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
+  }
+}
