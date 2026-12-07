@@ -2,3 +2,6 @@
 mvnw text eol=lf
 *.sh text eol=lf
 *.cmd text eol=crlf
+
+# Frontend sources: always LF so Prettier checks pass on every OS
+frontend/** text=auto eol=lf
