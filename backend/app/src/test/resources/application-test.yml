@@ -1,0 +1,4 @@
+# Tests use a fresh in-memory database per application context.
+spring:
+  datasource:
+    url: jdbc:h2:mem:test-${random.uuid};DB_CLOSE_DELAY=-1

@@ -43,3 +43,6 @@ snapshots/
 
 # Maven
 target/
+
+# Local H2 database files
+data/

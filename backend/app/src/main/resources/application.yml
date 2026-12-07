@@ -1,6 +1,25 @@
 spring:
   application:
     name: jobsearch
+  datasource:
+    # File-based H2 database so data survives restarts.
+    # AUTO_SERVER lets the H2 console or an IDE connect while the app is running.
+    url: jdbc:h2:file:${jobsearch.data-dir}/jobsearch;AUTO_SERVER=TRUE
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema; Hibernate only checks it
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration
+  h2:
+    console:
+      enabled: false       # enabled in the dev profile only
+
+jobsearch:
+  # Where the H2 database files are stored. Override with JOBSEARCH_DATA_DIR.
+  data-dir: ${JOBSEARCH_DATA_DIR:./data}
 
 server:
   port: 8080
