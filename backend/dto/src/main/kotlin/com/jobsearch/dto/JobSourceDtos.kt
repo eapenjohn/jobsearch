@@ -11,6 +11,9 @@ import java.time.Instant
 /** Kind of job source, as exposed by the API. Mirrors the repository's SourceType by name. */
 enum class JobSourceType {
     LINKEDIN,
+
+    /** Generated demo postings (dev and test profiles only). */
+    FAKE,
 }
 
 const val MIN_POLL_INTERVAL_SECONDS = 10L
