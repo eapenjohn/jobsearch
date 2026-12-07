@@ -192,7 +192,7 @@ node .claude/skills/run-app/run.mjs clear-demo    # needs the backend running in
 **Full reset (everything, including real data):** stop the app (`/stop-app`, or `run.mjs stop`), then delete the data folder, `backend/app/data/` by default. Flyway recreates an empty schema on the next start. Copy the folder first if you might want the data back.
 
 ## 6. End to end with LinkedIn (planned)
-This needs #33–#36 and #7. The steps will be:
+This needs #33–#36 and #7. The steps will be (steps 1 and 2 are detailed in [backend/README.md](backend/README.md#linkedin-browser)):
 1. **Install the browser once:**
 
    ```bash

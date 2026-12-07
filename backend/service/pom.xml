@@ -27,6 +27,14 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
+        <!-- Drives the LinkedIn browser (ADR 001, #33). Its Chromium is installed once with the
+             Playwright CLI; see backend/README.md. Pinned: the CLI installs the browser build
+             that matches this exact version. -->
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>1.65.1</version>
+        </dependency>
     </dependencies>
 
 </project>
