@@ -51,6 +51,24 @@ class DatabaseMigrationTest {
     }
 
     @Test
+    fun `V3 adds search_url and config_key to search_query, unique per source`() {
+        val columns = jdbc.queryForList(
+            "SELECT LOWER(COLUMN_NAME) AS c, CHARACTER_MAXIMUM_LENGTH AS l, IS_NULLABLE AS n FROM INFORMATION_SCHEMA.COLUMNS " +
+                "WHERE LOWER(TABLE_NAME) = 'search_query' AND LOWER(COLUMN_NAME) IN ('search_url', 'config_key')",
+        ).associate { (it["C"] as String) to ((it["L"] as Number).toInt() to it["N"]) }
+        assertEquals(mapOf("search_url" to (2048 to "YES"), "config_key" to (100 to "YES")), columns)
+
+        val a = insertSource("Source A")
+        val b = insertSource("Source B")
+        val insert = "INSERT INTO search_query (source_id, keywords, config_key) VALUES (?, 'k', ?)"
+        jdbc.update(insert, a, "kotlin")
+        jdbc.update(insert, b, "kotlin")
+        jdbc.update(insert, a, null)
+        jdbc.update(insert, a, null)
+        assertThrows<DataIntegrityViolationException> { jdbc.update(insert, a, "kotlin") }
+    }
+
+    @Test
     fun `same external id from the same source is rejected`() {
         val sourceId = insertSource("LinkedIn test")
         insertPosting(sourceId, "ext-1")

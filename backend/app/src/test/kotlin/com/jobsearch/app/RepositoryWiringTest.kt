@@ -25,7 +25,7 @@ class RepositoryWiringTest {
 
     @Test
     fun `repositories are available and work against the Flyway schema`() {
-        val source = sources.save(JobSource(name = "LinkedIn", type = SourceType.LINKEDIN))
+        val source = sources.save(JobSource(name = "Wiring test", type = SourceType.LINKEDIN))
         postings.saveAndFlush(JobPosting(source = source, externalId = "1", title = "Dev", url = "https://example.com/1"))
 
         assertEquals(1, postings.search(JobPostingFilter(sourceIds = listOf(source.id!!)), PageRequest.of(0, 5)).totalElements)
