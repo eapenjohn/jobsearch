@@ -38,6 +38,10 @@ jobsearch:
 server:
   port: 8080
 
+springdoc:
+  # OpenAPI JSON at /v3/api-docs, Swagger UI at /swagger-ui.html; only the REST API is documented.
+  paths-to-match: /api/**
+
 management:
   endpoints:
     web:
