@@ -442,3 +442,45 @@ Lets the user track different search engines and queries from inside the app.
 
 ### Acceptance criteria
 - A new developer can clone the repo and run the whole app locally by following the README alone.
+
+---
+
+## 22. Email a scheduled digest of new openings
+
+**Labels:** `backend` · **Milestone:** M3 · **Depends on:** #3, #8
+
+### Description
+Send a scheduled email digest of new job openings, built from the app's own database. That includes postings found by the LinkedIn browser search (ADR 001) and any other source. The app does **not** read LinkedIn's emails.
+
+### Tasks
+- [ ] Add `spring-boot-starter-mail`. Read SMTP host, port, user and password from environment variables only, and document them in `.env.example`
+- [ ] Add config under `jobsearch.notifications.email`:
+  - `enabled` (default `false`)
+  - `recipients` (list)
+  - `interval`: the digest schedule, for example `PT1H`, with a minimum of `PT5M`
+  - `from`
+  - `subject-prefix`
+- [ ] Track what has been emailed. A migration adds `notified_at` to `job_posting`, or a `notification_log` table
+- [ ] Add a `DigestService` that, on each scheduled run:
+  - selects postings not yet notified, oldest first, capped at 100 per email with the remainder left for the next run
+  - sends **one** email
+  - marks the postings as notified **only after** a successful send
+- [ ] Build the email content:
+  - an HTML body with a plain-text fallback
+  - postings grouped by source: title, company, location, discovered time, and a link to the posting
+  - a summary line, for example "12 new openings since 09:00"
+  - **no email at all when nothing is new**
+- [ ] Handle errors: on an SMTP failure, log a warning, keep the postings un-notified so they go in the next digest, and don't crash the scheduler
+- [ ] Add `POST /api/notifications/digest/test` (dev profile only) to send a digest immediately, for checking settings
+- [ ] Write tests:
+  - the digest query (not yet notified, cap)
+  - postings are marked only after success
+  - nothing is sent when nothing is new
+  - SMTP failure keeps postings for the next run
+  - rendering
+  Use GreenMail or a mock `JavaMailSender`, with no real SMTP in CI
+
+### Acceptance criteria
+- With notifications enabled and new postings in the database, one digest email arrives per interval, listing each new posting exactly once.
+- No email is sent for an interval with no new postings.
+- A failed send doesn't lose postings. They appear in the next successful digest.
