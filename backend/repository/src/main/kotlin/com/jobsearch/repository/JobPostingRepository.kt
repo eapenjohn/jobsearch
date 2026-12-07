@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.Specification
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import java.time.Instant
 
@@ -42,6 +43,11 @@ interface JobPostingRepository : JpaRepository<JobPosting, Long>, JpaSpecificati
         """,
     )
     fun countPerSource(): List<SourcePostingCounts>
+
+    /** Bulk delete of all postings of these sources; returns the number of rows deleted. */
+    @Modifying
+    @Query("delete from JobPosting p where p.source.id in :sourceIds")
+    fun deleteAllBySourceIds(sourceIds: Collection<Long>): Int
 }
 
 /** Row returned by [JobPostingRepository.countPerSource]. */

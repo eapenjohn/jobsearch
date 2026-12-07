@@ -19,6 +19,7 @@ node .claude/skills/run-app/run.mjs <command> [options]
 | `seed` | Creates the demo source "Demo source" (type `FAKE`, 60 s interval) with the query "kotlin"/Berlin, only if it doesn't exist yet. It uses the REST API when `/api/sources` exists (#11), and otherwise the H2 console (needs the `dev` profile). |
 | `status` | Whether the backend and frontend answer, and which processes are listening. |
 | `logs` | The last lines of `.run/backend.log` and `.run/frontend.log` (`--lines=80`). |
+| `clear-demo` | **Deletes the demo data:** every `FAKE` source with its searches and postings, through `DELETE /api/dev/demo-data` (needs the `dev` profile, #51). The backend backs the database up first, to `<data-dir>/backups/`. Other sources and the schema are kept. Afterwards use `check --no-seed`, because a plain `check` creates the demo source again. |
 | `restart` | `stop`, then `start`. |
 | `stop` | Stops what `start` launched, plus anything else listening on the two ports (IPv4 and IPv6). |
 
@@ -26,6 +27,7 @@ node .claude/skills/run-app/run.mjs <command> [options]
 - `--backend-port=8080` and `--frontend-port=5173`
 - `--profile=dev` (use `--profile=` for none)
 - `--skip-build` (reuse the last jar)
+- `--no-seed` (`check` only: don't create the demo source, and skip the poll and postings steps)
 - `--data-dir=<dir>`
 
 The PIDs, logs, H2 screenshots and UI screenshots live in **`.run/`**, which is git-ignored.

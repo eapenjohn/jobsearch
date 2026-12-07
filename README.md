@@ -168,6 +168,22 @@ What happens next:
 
 The keyword `simulate-failure` makes the demo source fail on purpose, so you can see how errors are handled.
 
+### Clearing the demo data
+The demo source keeps adding postings for as long as it exists.
+
+**Remove the demo data only:**
+```bash
+node .claude/skills/run-app/run.mjs clear-demo    # needs the backend running in the dev profile
+# or: curl -X DELETE http://localhost:8080/api/dev/demo-data
+```
+- **What it deletes:** every `FAKE` source with its searches and postings, applied or not, in one transaction.
+- **What it keeps:** other sources, their postings, the schema and the migration history.
+- **Backup:** the database is backed up first, to `<data-dir>/backups/jobsearch-before-clear-demo-<timestamp>.zip`.
+- **Dev only:** the endpoint only exists in the `dev` profile.
+- **Afterwards:** use `run.mjs check --no-seed`, because a plain `check` creates the demo source again.
+
+**Full reset (everything, including real data):** stop the app (`/stop-app`, or `run.mjs stop`), then delete the data folder, `backend/app/data/` by default. Flyway recreates an empty schema on the next start. Copy the folder first if you might want the data back.
+
 ## 6. End to end with LinkedIn (planned)
 This needs #33–#36 and #7. The steps will be:
 1. **Install the browser once:**
